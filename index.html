@@ -1,19 +1,181 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dotcrowd · Simulations</title><link rel="icon" href="icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotcrowd · Everyday questions, settled by simulation</title>
+<meta name="description" content="Which queue is fastest? Should you zipper merge? Why do traffic jams appear from nowhere? Dotcrowd settles everyday questions with simulations you can play yourself.">
+<link rel="canonical" href="https://dotcrowd.co.uk/">
+<link rel="icon" href="/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dotcrowd">
+<meta property="og:title" content="Dotcrowd · Everyday questions, settled by simulation">
+<meta property="og:description" content="Thousands of little dots, 10,000 runs, one honest answer. Play every simulation yourself.">
+<meta property="og:url" content="https://dotcrowd.co.uk/">
+<meta property="og:image" content="https://dotcrowd.co.uk/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f0e7,#14161f);--ink:light-dark(#181b28,#f1ede4);--soft:light-dark(#5a5e6e,#a7aab8);--card:light-dark(#fbf8f2,#1b1e2a)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:clamp(28px,6vw,72px) max(5vw,18px)}
-.wm{font-weight:800;font-size:clamp(40px,8vw,72px);letter-spacing:-.01em;display:flex;align-items:center}
-.wm i{width:.5em;height:.5em;border-radius:50%;background:#ff5a3a;display:inline-block;margin:0 .03em;transform:translateY(.07em)}
-p{color:var(--soft);max-width:56ch}
-a.ep{display:flex;gap:18px;align-items:baseline;background:var(--card);border-radius:16px;padding:20px 22px;color:inherit;text-decoration:none;margin-top:14px}
-a.ep:hover,a.ep:focus-visible{outline:2px solid #ff5a3a}
-.n{color:#ff5a3a;font-weight:800;font-variant-numeric:tabular-nums}.t{font-weight:800;font-size:20px}
-</style></head><body><main>
-<div class="wm">d<i></i>tcrowd</div>
-<p>Everyday questions, settled by simulation. Every episode's experiment is playable here: change the rules, run it yourself, check our numbers.</p>
-<a class="ep" href="zipper-merge/"><span class="n">001</span><span><span class="t">Zipper merge vs early merge</span><br><span style="color:var(--soft)">Which one actually clears the jam?</span></span></a>
-<p style="margin-top:40px;font-size:13px;color:var(--soft)">© 2026 Dotcrowd. Code: <a href="https://github.com/dotcrowd/dotcrowd.github.io/blob/main/LICENSE" style="color:inherit">PolyForm Noncommercial 1.0.0</a>. Name, logo, designs and videos: all rights reserved.</p></main></body></html>
+.hero{padding-top:8px}
+.fig{position:relative;height:clamp(200px,30vw,320px);border-bottom:1px solid var(--line)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.cap{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);padding-top:10px}
+.cap b{color:var(--coral-ink);font-weight:700}
+.lead{font-size:clamp(18px,1.8vw,21px);color:var(--soft);max-width:58ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.intro{padding-top:clamp(28px,4vw,52px);padding-bottom:clamp(36px,5vw,64px)}
+
+.latest{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,4vw,48px);align-items:center;background:var(--card);border-radius:22px;padding:clamp(20px,3vw,36px)}
+.tag{font-size:14px;color:var(--soft);margin-bottom:6px}.tag .n{color:var(--coral-ink);font-weight:800}
+.verdict{display:inline-block;background:var(--coral);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;margin:6px 0 14px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.bar .t{height:14px;background:var(--lane);border-radius:4px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.bar.hi .t i{background:var(--coral)}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:780px){.latest{grid-template-columns:minmax(0,1fr)}}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.card{background:var(--card);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.card p{font-size:15px;color:var(--soft);margin:0}
+.card .go{margin-top:auto;padding-top:12px;font-weight:700;font-size:15px}
+.card.soon{background:transparent;border:1.5px dashed var(--line)}
+.pill{display:inline-block;font-size:13px;border-radius:99px;padding:3px 10px;border:1px solid var(--line);color:var(--soft);width:max-content}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
+.board{display:flex;align-items:center;gap:18px;font-weight:800;font-size:clamp(40px,7vw,72px);font-variant-numeric:tabular-nums;line-height:1}
+.board small{display:block;font-size:13px;font-weight:400;color:var(--soft);text-align:center;margin-top:6px}
+.board .vs{font-size:24px;color:var(--soft)}
+@media(max-width:620px){.score{grid-template-columns:minmax(0,1fr)}}
+
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
+.how div{border-top:3px solid var(--ink);padding-top:12px}.how div:first-child{border-color:var(--coral)}
+.how p{font-size:15px;color:var(--soft)}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Dotcrowd home">d<i></i>tcrowd</a>
+  <nav class="nav"><a href="#experiments">Experiments</a><a class="opt" href="#score">Crowd vs Sim</a><a href="/how-it-works/">How it works</a><a class="opt" href="/we-were-wrong/">We were wrong</a></nav>
+</div></header>
+
+<main>
+<section class="hero">
+  <div class="fig" id="fig"><canvas id="sim" aria-label="Live simulation: lanes of dots driving left to right, with traffic jams forming on their own"></canvas></div>
+  <div class="wrap cap"><span>Live: every dot is a driver. About 1 in 5 hesitates now and then, and jams form on their own.</span><span><b>●</b> The coral dot is you.</span></div>
+</section>
+
+<section class="wrap intro">
+  <h1>Everyday questions, settled by simulation.</h1>
+  <p class="lead">Which queue is really fastest? Should you merge early or use both lanes? Why do traffic jams appear from nowhere? We build a tiny world, fill it with thousands of little dots, run it 10,000 times, and show you what really happens. And when we get it wrong, we say so.</p>
+  <div class="cta"><a class="btn solid" href="#experiments"><span class="dot"></span>Play the simulations</a><a class="btn" href="https://www.youtube.com/@dotcrowd">Watch on YouTube</a></div>
+</section>
+
+<section class="band rule" id="latest"><div class="wrap">
+  <div class="latest">
+    <div>
+      <div class="tag"><span class="n">001</span> · The Verdict · video out Fri 11 Dec</div>
+      <h2>Zipper merge vs early merge</h2>
+      <p class="soft">Who's right at roadworks: the driver who merges early, or the one who uses the empty lane? Same road, same cars, one different rule, run 10,000 times.</p>
+      <div class="verdict">Half the queue. Not a faster trip.</div>
+      <div class="cta" style="margin-top:4px"><a class="btn solid" href="/zipper-merge/"><span class="dot"></span>Play it</a><a class="btn" href="https://www.youtube.com/@dotcrowd">Video on YouTube</a></div>
+    </div>
+    <div class="bars" aria-label="Longest tailback, 10,000 runs per rule">
+      <div class="soft" style="font-size:14px">Longest tailback, 10,000 runs per rule</div>
+      <div class="bar"><span>Early merge</span><span class="t"><i style="width:100%"></i></span><span>927 m</span></div>
+      <div class="bar hi"><span>Zipper</span><span class="t"><i style="width:48.5%"></i></span><span>450 m</span></div>
+      <div class="bar"><span>Zipper at speed</span><span class="t"><i style="width:52.3%"></i></span><span>485 m</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule" id="experiments"><div class="wrap">
+  <h2>The experiments</h2>
+  <p class="soft">Every episode comes with its simulation, so you can change the rules and check our numbers.</p>
+  <div class="grid">
+    <a class="card" href="/zipper-merge/" style="text-decoration:none">
+      <span class="pill">001 · Roads</span><h3>Zipper merge vs early merge</h3>
+      <p>Were the "rude" drivers right all along?</p><span class="go">Play the simulation →</span>
+    </a>
+    <div class="card soon">
+      <span class="pill">002 · Fri 18 Dec</span><h3>The traffic jam with no cause</h3>
+      <p>How one tap of the brakes creates a jam that travels backwards.</p><span class="go soft">Coming soon</span>
+    </div>
+    <div class="card soon">
+      <span class="pill">003 · Thu 24 Dec</span><h3>The fastest way to board a plane</h3>
+      <p>Back to front, random, or window seats first?</p><span class="go soft">Coming soon</span>
+    </div>
+  </div>
+</div></section>
+
+<section class="band rule" id="score"><div class="wrap score">
+  <div>
+    <h2>The Crowd vs The Sim</h2>
+    <p class="soft">Before every reveal, viewers vote on what they think will happen. Then the simulation answers. We keep score all season. Vote in the poll on each new episode.</p>
+  </div>
+  <div class="board" aria-label="Season 1 score: The Crowd 0, The Sim 0">
+    <div>0<small>The Crowd</small></div><span class="vs">–</span><div>0<small>The Sim</small></div>
+  </div>
+</div></section>
+
+<section class="band rule"><div class="wrap">
+  <h2>How we work</h2>
+  <div class="how">
+    <div><h3>Real models</h3><p>Every answer comes from a simulation we built and ran, not from opinion. Each run follows simple rules for how people actually behave.</p></div>
+    <div><h3>Run it yourself</h3><p>The code and settings are published with fixed random seeds, so anyone can rerun our exact experiments and get the same numbers.</p></div>
+    <div><h3>Honest limits</h3><p>Every verdict says what the model leaves out, and every correction goes in our public log.</p></div>
+  </div>
+  <a class="btn" href="/how-it-works/">How it works</a>
+</div></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <span>© 2026 Dotcrowd. Name, logo, designs and videos: all rights reserved. Code: <a href="https://github.com/dotcrowd/dotcrowd.github.io/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a>.</span>
+  <span><a href="https://www.youtube.com/@dotcrowd">YouTube</a> · <a href="/we-were-wrong/">We were wrong</a> · <a href="https://github.com/dotcrowd/dotcrowd.github.io">Code</a></span>
+</div></footer>
+
+<script>
+{
+// Live phantom-jam hero: Nagel–Schreckenberg traffic on many lanes, each lane a loop across the screen.
+const cv=document.getElementById('sim'),fig=document.getElementById('fig'),g=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lanes=[],W=0,H=0,cell=7,laneGap=11,you=null,acc=0,last=0,running=true;
+const VMAX=5,P=0.2,DENS=0.2;
+function ink(){const s=document.createElement('span');s.style.color='var(--ink)';document.body.appendChild(s);const c=getComputedStyle(s).color;s.remove();return c}
+let INK=ink();
+function setup(){
+  const dpr=devicePixelRatio||1;W=fig.clientWidth;H=fig.clientHeight;cv.width=W*dpr;cv.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  cell=W<600?6:7;laneGap=W<600?10:12;
+  const n=Math.max(4,Math.floor((H-12)/laneGap)),L=Math.ceil(W/cell)+2;lanes=[];
+  for(let k=0;k<n;k++){const cars=[];for(let x=0;x<L;x++)if(Math.random()<DENS)cars.push({x,px:x,v:Math.floor(Math.random()*3)});lanes.push({L,cars,y:8+laneGap/2+k*laneGap})}
+  const mid=lanes[Math.floor(n/2)];you=mid.cars[Math.floor(mid.cars.length/3)]||null;
+}
+function step(){
+  for(const ln of lanes){const c=ln.cars,n=c.length;
+    for(let i=0;i<n;i++){const a=c[i],b=c[(i+1)%n];let gap=(b.x-a.x-1+ln.L)%ln.L;if(n===1)gap=99;
+      let v=Math.min(a.v+1,VMAX,gap);if(v>0&&Math.random()<P)v--;a.nv=v}
+    for(const a of c){a.px=a.x;a.v=a.nv;a.x=(a.x+a.v)%ln.L}
+    c.sort((p,q)=>p.x-q.x)}
+}
+function draw(f){
+  g.clearRect(0,0,W,H);g.fillStyle=INK;const r=cell<7?1.8:2.2;
+  for(const ln of lanes)for(const a of ln.cars){if(a===you)continue;let x=a.px+(((a.x-a.px+ln.L)%ln.L))*f;x=(x%ln.L)*cell-cell;g.beginPath();g.arc(x,ln.y,r,0,7);g.fill()}
+  if(you){const ln=lanes.find(l=>l.cars.includes(you));if(ln){let x=you.px+(((you.x-you.px+ln.L)%ln.L))*f;x=(x%ln.L)*cell-cell;g.fillStyle='#ff5a3a';g.beginPath();g.arc(x,ln.y,r*2.3,0,7);g.fill()}}
+}
+function loop(t){if(!running)return;const dt=Math.min(.1,(t-last)/1000);last=t;acc+=dt*7;while(acc>=1){step();acc-=1}draw(acc);requestAnimationFrame(loop)}
+setup();
+if(reduce){for(let i=0;i<120;i++)step();draw(0)}
+else{
+  new IntersectionObserver(e=>{const vis=e[0].isIntersecting;if(vis&&!running){running=true;last=performance.now();requestAnimationFrame(loop)}else if(!vis)running=false}).observe(fig);
+  last=performance.now();requestAnimationFrame(loop);
+}
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{setup();if(reduce){for(let i=0;i<120;i++)step();draw(0)}},150)});ro.observe(fig);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{INK=ink()});
+}
+</script>
+</body>
+</html>

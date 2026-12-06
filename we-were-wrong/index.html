@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>We were wrong · Dotcrowd</title>
+<meta name="description" content="Every correction Dotcrowd has made to its simulations, in public.">
+<link rel="canonical" href="https://dotcrowd.co.uk/we-were-wrong/">
+<link rel="icon" href="/icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dotcrowd">
+<meta property="og:title" content="We were wrong · Dotcrowd"><meta property="og:description" content="Every correction Dotcrowd has made to its simulations, in public.">
+<meta property="og:url" content="https://dotcrowd.co.uk/we-were-wrong/"><meta property="og:image" content="https://dotcrowd.co.uk/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.page{max-width:820px}
+.page h2{margin-top:1.6em}
+.page ol,.page ul{padding-left:1.2em;max-width:66ch}.page li{margin:.4em 0}
+.entry{background:var(--card);border-radius:18px;padding:22px 24px;margin:18px 0;border-left:4px solid var(--coral)}
+.entry .meta{font-size:14px;color:var(--soft);margin-bottom:6px}
+.entry h3{margin-bottom:.5em}
+.entry p{margin:.4em 0;font-size:16px}
+.entry b{font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="wm" href="/" aria-label="Dotcrowd home">d<i></i>tcrowd</a>
+  <nav class="nav"><a href="/#experiments">Experiments</a><a class="opt" href="/#score">Crowd vs Sim</a><a href="/how-it-works/">How it works</a><a class="opt" href="/we-were-wrong/" aria-current="page">We were wrong</a></nav>
+</div></header>
+
+<main class="wrap band page">
+  <h1>We were wrong</h1>
+  <p class="soft" style="font-size:20px">Every mistake we find in our models, in public, with what changed. Simulations are only useful if you can trust them, and trust means owning errors.</p>
+
+  <div class="entry">
+    <div class="meta">Experiment 001 · Zipper merge · fixed before publishing</div>
+    <h3>Our first queue measure counted the wrong thing</h3>
+    <p><b>What went wrong:</b> the first version treated any single car that slowed down as the back of the queue, so random hesitations looked like long jams. It produced a "57% shorter queue" result that wasn't real.</p>
+    <p><b>The fix:</b> a jam now has to be a real cluster of at least 4 crawling cars, and we measure the furthest one back.</p>
+  </div>
+
+  <div class="entry">
+    <div class="meta">Experiment 001 · Zipper merge · fixed before publishing</div>
+    <h3>Our first "zipper" had no turn-taking</h3>
+    <p><b>What went wrong:</b> drivers merged late, but nobody let them in, which is a late merge, not a zipper. It made the zipper look worse than it is.</p>
+    <p><b>The fix:</b> drivers in the open lane now take turns with the closing lane. We kept the no-turns version as a lesson: merging late only works if people let you in.</p>
+  </div>
+
+  <p class="soft">Spotted something wrong? Tell us in the comments on the episode, and if you're right, it goes here.</p>
+</main>
+<footer class="foot"><div class="wrap">
+  <span>© 2026 Dotcrowd. Name, logo, designs and videos: all rights reserved. Code: <a href="https://github.com/dotcrowd/dotcrowd.github.io/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a>.</span>
+  <span><a href="https://www.youtube.com/@dotcrowd">YouTube</a> · <a href="/we-were-wrong/">We were wrong</a> · <a href="https://github.com/dotcrowd/dotcrowd.github.io">Code</a></span>
+</div></footer>
+</body>
+</html>

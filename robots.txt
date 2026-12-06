@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dotcrowd.co.uk/sitemap.xml
