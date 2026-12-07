@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotcrowd · The fastest supermarket queue</title>
+<meta name="description" content="Which supermarket queue should you join? Run the checkout simulation yourself: 8 queue-picking strategies, 10,000 rush hours, and the 14-item rule.">
+<link rel="canonical" href="https://dotcrowd.co.uk/supermarket-queue/">
+<link rel="icon" href="/icon.png">
+<meta property="og:title" content="The fastest supermarket queue · Dotcrowd"><meta property="og:description" content="Every stranger in front of you is worth about 14 items. Play the checkout simulation yourself."><meta property="og:image" content="https://dotcrowd.co.uk/og.png"><meta property="og:url" content="https://dotcrowd.co.uk/supermarket-queue/"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e7,#14161f);--ink:light-dark(#181b28,#f1ede4);--soft:light-dark(#5a5e6e,#a7aab8);--lane:light-dark(#e3ddd0,#262a38);--card:light-dark(#fbf8f2,#1b1e2a);--coral:#ff5a3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .3em;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:20px}
+.soft{color:var(--soft)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-bottom:18px}
+.wm{display:inline-flex;align-items:center;letter-spacing:-.01em;text-decoration:none;color:inherit}.wm i{width:.52em;height:.52em;border-radius:50%;background:var(--coral);display:inline-block;margin:0 .03em;transform:translateY(.07em)}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:64ch;margin:0}
+.sim{background:var(--card);border-radius:20px;padding:clamp(14px,2vw,24px);box-shadow:0 1px 0 var(--lane)}
+.fig{position:relative;height:clamp(300px,42vw,460px)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat{font-size:13px;color:var(--soft)}.stat strong{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.you strong{color:var(--coral)}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-top:1px solid var(--lane);padding-top:16px;margin-top:12px}
+.ctrl label{display:flex;align-items:center;gap:10px;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--coral);height:44px}
+.play{background:var(--ink);color:var(--bg);font-weight:700;min-width:110px}
+.you-btn{border-color:var(--coral);color:var(--coral);font-weight:700}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+#msg{margin:10px 0 0;font-size:15px;min-height:1.5em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--lane);font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:700}
+tr.win td{color:var(--coral);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.big{font-size:clamp(40px,6vw,72px);font-weight:800;color:var(--coral);line-height:1}
+footer{border-top:1px solid var(--lane)}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <div class="top"><a class="wm" href="/" aria-label="Dotcrowd home">d<i></i>tcrowd</a><span class="soft" style="font-weight:400;font-size:15px">Episode 002 · playable version</span></div>
+  <h1>Count the people, not the items.</h1>
+  <p class="lede soft">A busy supermarket, every shopper a dot. Press play to run rush hour, then drop yourself in with 8 items and pick a strategy. Every stranger in front of you costs about 41 seconds before a single item is scanned.</p>
+</header>
+
+<section class="band" style="padding-top:12px">
+  <div class="sim">
+    <div class="fig"><canvas id="cv" role="img" aria-label="Top-down view of supermarket checkouts with queues of shoppers"></canvas></div>
+    <div class="stats" id="stats"></div>
+    <p id="msg" class="soft"></p>
+    <div class="ctrl">
+      <button class="play" id="play">Play</button>
+      <button class="you-btn" id="drop">Drop me in</button>
+      <label>Strategy <select id="strat">
+        <option value="rule">Maths Rule (41 s a person + 3 s an item)</option>
+        <option value="shortest">Shortest line</option>
+        <option value="items">Fewest items</option>
+        <option value="express">Express lane</option>
+        <option value="far">Far end</option>
+        <option value="nearest">Nearest till</option>
+        <option value="random">Random</option>
+      </select></label>
+      <span class="clock" id="clock">0:00</span>
+    </div>
+    <div class="ctrl">
+      <label>Busy <input type="range" id="rate" min="1.5" max="3.4" step="0.1" value="3.0"><span id="ratev"></span></label>
+      <label>Trolleys <input type="range" id="trol" min="0" max="70" step="5" value="38"><span id="trolv"></span></label>
+      <label><input type="checkbox" id="snake" style="width:22px;height:22px;accent-color:var(--coral)"> One long line</label>
+      <label>Shared-line cashiers slower by <input type="range" id="loaf" min="0" max="10" step="1" value="0"><span id="loafv"></span></label>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>The knockout: 10,000 rush hours</h2>
+  <p class="soft" style="max-width:66ch">A shopper with 8 items arrives at a random moment and tries each strategy against exactly the same queue. Average wait, worst wait, and how often they waited more than 5 minutes.</p>
+  <table>
+    <thead><tr><th>Strategy</th><th>Average wait</th><th>Worst wait</th><th>Over 5 minutes</th></tr></thead>
+    <tbody>
+      <tr class="win"><td>Maths Rule (champion)</td><td>1:01</td><td>9:29</td><td>128</td></tr>
+      <tr><td>Fewest items</td><td>1:03</td><td>9:29</td><td>131</td></tr>
+      <tr><td>Express lane</td><td>1:12</td><td>9:29</td><td>140</td></tr>
+      <tr><td>The Hopper</td><td>1:18</td><td>23:00</td><td>497</td></tr>
+      <tr><td>Shortest line</td><td>1:20</td><td>23:00</td><td>542</td></tr>
+      <tr><td>Far end</td><td>3:14</td><td>22:33</td><td>2,317</td></tr>
+      <tr><td>Random</td><td>3:41</td><td>23:05</td><td>2,818</td></tr>
+      <tr><td>Nearest till</td><td>5:11</td><td>26:07</td><td>4,472</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="band">
+  <div class="grid2">
+    <div><div class="big">14 items</div><h3>is what one stranger costs you</h3><p class="soft">41 seconds per shopper ÷ 3 seconds per item ≈ 14. A trolley of 40 beats three baskets of 13: same items, but two extra people.</p></div>
+    <div><div class="big">1 in 4</div><h3>how often the line next to you really was faster</h3><p class="soft">When you’ve waited over a minute in the shortest line. Not always. It only feels like always.</p></div>
+    <div><div class="big">7%</div><h3>the catch with one long line</h3><p class="soft">One snaking line is fairer and, in theory, faster. But a real supermarket study found cashiers sharing one line were about 7% slower. In our model, just 3% slower wipes out the advantage. Try the slider.</p></div>
+  </div>
+</section>
+
+<section class="band" style="padding-bottom:64px">
+  <h2>How the model works</h2>
+  <p class="soft" style="max-width:70ch">5 tills plus an express till (10 items or fewer). Shoppers arrive at random, about 3 a minute at the default setting. 62% carry a basket (1–15 items), the rest a trolley (20–80). Service time is about 41 seconds plus about 3 seconds per item, times the cashier’s own speed (85–115%), with a 1-in-30 chance of a 90-second hold-up. Most shoppers join the line that looks shortest, and if two look similar, the nearer one. The 10,000-run results use fixed random seeds; the code is <a href="checkout.py">here</a>.</p>
+  <p class="soft" style="max-width:70ch">What it leaves out: self-checkouts, tills opening and closing, people paying in coins, chatting cashiers. Sources: Dan Meyer’s checkout timings (reported by the <a href="https://www.nytimes.com/2016/09/08/business/how-to-pick-the-fastest-line-at-the-supermarket.html">New York Times</a>); Wang &amp; Zhou (2018), <a href="https://doi.org/10.1287/mnsc.2017.2781">Management Science</a>; Shunko, Niederhoff &amp; Rosokha (2018), <a href="https://doi.org/10.1287/mnsc.2016.2610">Management Science</a>; Lu et al. (2013), Management Science.</p>
+  <p class="soft">Spotted a mistake? It goes on <a href="/we-were-wrong/">We were wrong</a>.</p>
+</section>
+<footer class="band soft" style="font-size:14px">© 2026 Dotcrowd. Videos, designs and the Dotcrowd name are all rights reserved. Simulation code: PolyForm Noncommercial 1.0.0.</footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+const exp=m=>-Math.log(1-rnd())*m;
+const NL=6;let S;
+function mk(){const sp=Array.from({length:NL},()=>0.85+0.3*rnd());
+  return{t:0,lanes:Array.from({length:NL},()=>[]),snake:[],free:Array(NL).fill(null),sp,next:exp(60/+$("rate").value),done:[],you:null,youWait:null,leaving:[]}}
+function service(items){const over=38*Math.exp(0.35*(rnd()*2-1)*1.2),scan=items*3*(0.8+0.4*rnd()),hold=rnd()<1/30?90:0;return over+scan+hold}
+function newShopper(){const tr=rnd()<+$("trol").value/100;const items=tr?20+Math.floor(rnd()*61):1+Math.floor(rnd()*15);return{items,serv:service(items),arr:S.t,walk:3}}
+function heads(L){return S.lanes[L].length}
+function choose(c){let best=1,bs=1e9;for(let L=0;L<NL;L++){if(L===0&&c.items>10)continue;const s=heads(L)+0.25*L*rnd();if(s<bs){bs=s;best=L}}return best}
+function step(dt){S.t+=dt;const snake=$("snake").checked,loaf=1+(+$("loaf").value)/100;
+  while(S.next<=S.t){const c=newShopper();S.next+=exp(60/+$("rate").value);
+    if(snake&&c.items>10)S.snake.push(c);else if(snake){const L=heads(0)<=Math.ceil(S.snake.length/5)?0:-1;if(L===0)S.lanes[0].push(c);else S.snake.push(c)}else S.lanes[choose(c)].push(c)}
+  for(let L=0;L<NL;L++){const q=S.lanes[L];
+    if(snake&&L>0&&!q.length&&S.snake.length){q.push(S.snake.shift())}
+    if(q.length){const c=q[0];if(c.start===undefined){c.start=S.t;c.left=c.serv*S.sp[L]*(snake&&L>0?loaf:1)}
+      c.left-=dt;if(c.left<=0){q.shift();const w=c.start-c.arr;S.done.push(w);c.L=L;c.out=0;S.leaving.push(c);
+        if(c===S.you){S.youWait=w;S.you=null}}}}
+  S.leaving=S.leaving.filter(c=>(c.out+=dt)<1.2)}
+const cv=$("cv"),g=cv.getContext("2d");
+const probe=document.createElement("span");probe.style.cssText="position:absolute;width:0;height:0;overflow:hidden";document.body.appendChild(probe);
+function col(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+function draw(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  const W=r.width,H=r.height;g.clearRect(0,0,W,H);const ink=getComputedStyle(document.body).color,lane=col("--lane"),coral="#ff5a3a";
+  const snake=$("snake").checked,gap=W/(NL+1),tillY=56,sp=Math.min(34,H/11),rad=n=>Math.max(5,Math.min(sp*0.42,(n<=15?6+n*0.2:9+(n-20)*0.06)*sp/30));
+  g.font="700 13px 'Bricolage Grotesque',sans-serif";g.textAlign="center";
+  for(let L=0;L<NL;L++){const x=gap*(L+1);g.fillStyle=lane;g.beginPath();g.roundRect(x-gap*0.22,tillY+12,gap*0.44,H-tillY-20,12);g.fill();
+    g.fillStyle=ink;g.beginPath();g.roundRect(x-gap*0.28,tillY-14,gap*0.56,20,5);g.fill();g.fillText(L===0?"EXPRESS":String(L),x,tillY-22);
+    S.lanes[L].forEach((c,i)=>{const y=tillY+20+i*sp;if(y>H-8)return;g.fillStyle=c===S.you?coral:ink;g.beginPath();g.arc(x,y,c===S.you?rad(c.items)*1.4:rad(c.items),0,7);g.fill()})}
+  for(const c of S.leaving){const x=gap*(c.L+1)+c.out*40;g.globalAlpha=1-c.out/1.2;g.fillStyle=ink;g.beginPath();g.arc(x,tillY-30-c.out*20,rad(c.items),0,7);g.fill();g.globalAlpha=1}
+  if(snake&&S.snake.length){S.snake.forEach((c,i)=>{const per=Math.max(4,Math.floor(W/(sp*1.2))-2),row=Math.floor(i/per),k=i%per,xx=(row%2?per-1-k:k)*sp*1.1+sp,yy=H-20-row*sp;
+    g.fillStyle=c===S.you?coral:ink;g.beginPath();g.arc(xx,yy,rad(c.items),0,7);g.fill()})}
+  const last=S.done.slice(-120),avg=last.length?last.reduce((a,b)=>a+b,0)/last.length:null,worst=last.length?Math.max(...last):null;
+  const st=[["Shoppers served",S.done.length],["Average wait (recent)",avg===null?"—":fmt(avg)],["Unluckiest (recent)",worst===null?"—":fmt(worst)],["You",S.youWait!==null?"waited "+fmt(S.youWait):S.you?"in the queue…":"press Drop me in"]];
+  $("stats").innerHTML=st.map(([a,b],i)=>`<div class="stat${i===3?" you":""}">${a}<strong>${b}</strong></div>`).join("");$("clock").textContent=fmt(S.t)}
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function drop(){if(S.you)return;const c={items:8,serv:service(8),arr:S.t,walk:0};const s=$("strat").value;let L;
+  const eta=L=>{let tot=0;S.lanes[L].forEach((x,i)=>{tot+=i===0&&x.left!==undefined?x.left:41+3*x.items});return tot};
+  const allow=[...Array(NL).keys()];
+  if($("snake").checked&&s!=="express"){S.snake.push(c);S.you=c;S.youWait=null;$("msg").textContent="You joined the one long line.";return}
+  if(s==="rule")L=allow.reduce((a,b)=>eta(b)<eta(a)?b:a);
+  else if(s==="shortest")L=allow.reduce((a,b)=>heads(b)<heads(a)?b:a);
+  else if(s==="items")L=allow.reduce((a,b)=>S.lanes[b].reduce((t,x)=>t+x.items,0)<S.lanes[a].reduce((t,x)=>t+x.items,0)?b:a);
+  else if(s==="express")L=0;else if(s==="far")L=NL-1;else if(s==="nearest")L=1;else L=Math.floor(rnd()*NL);
+  S.lanes[L].push(c);S.you=c;S.youWait=null;$("msg").textContent=`You joined ${L===0?"the express till":"till "+L} with ${heads(L)-1===1?"1 person":(heads(L)-1)+" people"} ahead.`}
+let playing=false,last=0;
+function loop(ts){if(!playing)return;const dt=Math.min(.1,(ts-last)/1000);last=ts;for(let i=0;i<8;i++)step(dt*12/8);draw();requestAnimationFrame(loop)}
+$("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"Pause":"Play";if(playing){last=performance.now();requestAnimationFrame(loop)}};
+$("drop").onclick=()=>{drop();if(!playing)$("play").click()};
+const lab=()=>{$("ratev").textContent=(+$("rate").value).toFixed(1)+" a min";$("trolv").textContent=$("trol").value+"%";$("loafv").textContent=$("loaf").value+"%"};
+["rate","trol","loaf"].forEach(i=>$(i).oninput=lab);lab();
+$("snake").onchange=()=>{S.lanes.slice(1).forEach(q=>{while(q.length>1)S.snake.push(q.pop())})};
+S=mk();for(let i=0;i<4800;i++)step(0.25);S.done=[];draw();
+new ResizeObserver(draw).observe(cv);
+})();
+</script>
+</body>
+</html>
