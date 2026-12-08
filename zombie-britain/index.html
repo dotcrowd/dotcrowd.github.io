@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotcrowd · A zombie outbreak in Britain</title>
+<meta name="description" content="Release one zombie in Britain and see how long the country lasts. Play the outbreak simulation yourself: pick where it starts, how hard Britain fights back, and when.">
+<link rel="canonical" href="https://dotcrowd.co.uk/zombie-britain/">
+<link rel="icon" href="/icon.png">
+<meta property="og:title" content="A zombie outbreak in Britain · Dotcrowd"><meta property="og:description" content="1 zombie, 65 million people. Can you stop it? Play the outbreak simulation yourself."><meta property="og:image" content="https://dotcrowd.co.uk/og.png"><meta property="og:url" content="https://dotcrowd.co.uk/zombie-britain/"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e7,#14161f);--ink:light-dark(#181b28,#f1ede4);--soft:light-dark(#5a5e6e,#a7aab8);--lane:light-dark(#e3ddd0,#262a38);--card:light-dark(#fbf8f2,#1b1e2a);--coral:#ff5a3a;--green:#9fd57f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .3em;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}
+.soft{color:var(--soft)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 14px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-bottom:18px}
+.wm{display:inline-flex;align-items:center;letter-spacing:-.01em;text-decoration:none;color:inherit}.wm i{width:.52em;height:.52em;border-radius:50%;background:var(--coral);display:inline-block;margin:0 .03em;transform:translateY(.07em)}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:64ch;margin:0}
+.sim{background:#0b1022;color:#f1ede4;border-radius:20px;padding:clamp(12px,2vw,22px)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+.fig{position:relative;aspect-ratio:4/5;max-height:78vh;margin:0 auto;width:100%}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:12px;top:12px;background:rgba(12,16,32,.78);border-radius:14px;padding:10px 14px}
+.hud small{display:block;color:#a7aab8;font-weight:700;font-size:12px;letter-spacing:.04em}
+.hud b{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.side{display:flex;flex-direction:column;gap:12px}
+.stat{font-size:13px;color:#a7aab8}.stat strong{display:block;font-size:24px;color:#f1ede4;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.z strong{color:var(--coral)}.stat.b strong{color:var(--green)}
+.ctrl{display:flex;flex-direction:column;gap:10px;border-top:1px solid #262a38;padding-top:12px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:#c9ccd8}
+.ctrl select{border-color:#3a3f55;background:#141a30;color:#f1ede4}
+input[type=range]{width:100%;accent-color:var(--coral);height:36px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.play{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700;min-width:110px}
+.ghost{border-color:#3a3f55;color:#f1ede4}
+#msg{font-size:15px;min-height:3em;color:#f1ede4;margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--lane);font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:700}
+.big{font-size:clamp(40px,6vw,72px);font-weight:800;color:var(--coral);line-height:1}
+footer{border-top:1px solid var(--lane)}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.fig{aspect-ratio:4/5;max-height:70vh}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <div class="top"><a class="wm" href="/" aria-label="Dotcrowd home">d<i></i>tcrowd</a><span class="soft" style="font-weight:400;font-size:15px">Episode 003 · playable version</span></div>
+  <h1>1 zombie. 65 million people. Can you stop it?</h1>
+  <p class="lede soft">Britain as 6,549 dots, one per 10,000 people, in 105 towns and cities. Pick where the outbreak starts, how often people win a fight, and when they start fighting back. Then press play.</p>
+</header>
+
+<section class="band" style="padding-top:12px">
+  <div class="sim">
+    <div class="layout">
+      <div class="fig"><canvas id="cv" role="img" aria-label="Map of Britain at night: cream dots are people, coral dots are zombies, green dots are bitten people who haven't turned yet"></canvas>
+        <div class="hud"><small>DAY</small><b id="day">0</b></div></div>
+      <div class="side">
+        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="stat z">Zombies<strong id="sz">1</strong></div>
+          <div class="stat b">Bitten, don't know it<strong id="sb">0</strong></div>
+          <div class="stat">Places reached<strong id="sp">1 of 105</strong></div>
+          <div class="stat">Britain turned<strong id="st">0%</strong></div>
+        </div>
+        <p id="msg" aria-live="polite">Press play. The alarm sounds when Britain has 1,000 zombies.</p>
+        <div class="row"><button class="play" id="play">▶ Play</button><button class="ghost" id="reset">Reset</button><button class="ghost" id="fast">Speed: 1×</button></div>
+        <div class="ctrl">
+          <label>Where it starts<select id="start"></select></label>
+          <label>Fights people win: <span id="kv">33 in 100</span><input type="range" id="k" min="20" max="60" step="1" value="33"></label>
+          <label>Start winning more from<select id="when"><option value="never" selected>Never (no change)</option><option value="100">100 zombies</option><option value="1000">1,000 zombies (the alarm)</option><option value="10000">10,000 zombies</option><option value="100000">100,000 zombies</option></select></label>
+          <label>…and win this many: <span id="k2v">50 in 100</span><input type="range" id="k2" min="20" max="70" step="1" value="50"></label>
+          <label>After the alarm, travel<select id="travel"><option value="normal">carries on as normal</option><option value="stay">stops (everyone stays home)</option></select></label>
+          <label>When zombies arrive, people<select id="flee"><option value="0.25" selected>run to the next town</option><option value="0">stay put</option><option value="0.6">run, fast</option></select></label>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="grid2">
+    <div>
+      <h2>What 10,000 outbreaks showed</h2>
+      <p class="soft">Medians from the episode's simulation (outbreaks that took hold; 4 in 10 end on day 1 or 2).</p>
+      <table>
+        <tr><th>If we…</th><th>Half of Britain turned by</th></tr>
+        <tr><td>do nothing</td><td>day 18</td></tr>
+        <tr><td>stop all travel at the alarm</td><td>day 22</td></tr>
+        <tr><td>run for the hills</td><td>day 18</td></tr>
+        <tr><td>win 41 fights in 100</td><td>day 26</td></tr>
+        <tr><td>win 47 fights in 100</td><td>day 57</td></tr>
+        <tr><td>win 50 fights in 100</td><td>never (about 150,000 turned)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>The rule that works</h2>
+      <p class="big">R &lt; 1</p>
+      <p>Win every other fight and each zombie makes about 1 new zombie before it's stopped. Win a bit more than that and every generation is smaller than the last. Start early: fighting back at 100 zombies (day 5) turns about 10,000 people; waiting for 100,000 zombies (day 12) turns about 18 million.</p>
+      <p class="soft">Zombies aren't real, and real diseases are more complicated than dots: this isn't medical advice. For real health information in the UK, see <a href="https://www.nhs.uk">nhs.uk</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>The rules</h2>
+  <ol>
+    <li>A zombie lunges at someone every few hours, more often in a crowded city.</li>
+    <li>Every lunge is a fight. People win 1 in 3 (you can change this). Win: the zombie is gone. Lose: you're bitten.</li>
+    <li>A bitten person turns after about 12 hours, and travels as normal until then.</li>
+    <li>People travel between 105 places in proportion to size and distance; islands only by ferry.</li>
+    <li>When more than 1 in 1,000 people in a place have turned, people run to nearby towns.</li>
+    <li>Zombies wander to places within about 60 km. They can't swim.</li>
+  </ol>
+  <p class="soft">This page runs a single outbreak at a time, so your result will vary from run to run. The episode's numbers are medians of 10,000 runs. The Python model is here: <a href="sim.py">sim.py</a> · <a href="places.py">places.py</a>. Coastline: Natural Earth (public domain). Inspired by Munz et al. (2009) and Alemi et al., Cornell (2015).</p>
+</section>
+
+<footer class="band soft" style="font-size:14px"><a class="wm" href="/">d<i></i>tcrowd</a> · Everyday questions, settled by simulation. · <a href="/">All experiments</a></footer>
+
+<script src="data.js"></script>
+<script>
+(()=>{
+const D=window.ZB, N=D.names.length, DT=2/24, LUNGE=6.0, LATENT=0.5, GB=65.5e6;
+const cv=document.getElementById('cv'), cx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+// ---------- rng ----------
+let seed=1; function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function gauss(){let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function poisson(l){if(l<=0)return 0;if(l>40)return Math.max(0,Math.round(l+Math.sqrt(l)*gauss()));let L=Math.exp(-l),k=0,p=1;do{k++;p*=rnd()}while(p>L);return k-1}
+function binom(n,p){n=Math.max(0,Math.round(n));if(n<=0||p<=0)return 0;if(p>=1)return n;if(n<30){let k=0;for(let i=0;i<n;i++)if(rnd()<p)k++;return k}
+  const m=n*p,s=Math.sqrt(n*p*(1-p));return Math.min(n,Math.max(0,Math.round(m+s*gauss())))}
+// ---------- state ----------
+let S,E,Z,t,alarm,reached,running=false,speed=1,acc=0,done=false;
+const isl=D.isl, POP=D.pop, DENS=D.dens;
+function opt(){return{k:+$('k').value/100, when:$('when').value, k2:+$('k2').value/100, travel:$('travel').value, flee:+$('flee').value, start:+$('start').value}}
+function reset(){
+  const o=opt(); seed=(Math.random()*1e9)|0;
+  zHist=[];S=POP.map(Number);E=new Array(N).fill(0);Z=new Array(N).fill(0);Z[o.start]=1;t=0;alarm=Infinity;reached=new Array(N).fill(false);reached[o.start]=true;done=false;
+  $('msg').textContent='Press play. The alarm sounds when Britain has 1,000 zombies.'; draw(); stats();
+}
+function spread(arr,mat,moved){ // moved[i] leaves i and is shared by mat[i]
+  for(let i=0;i<N;i++){if(!moved[i])continue;for(const [j,w] of mat[i])arr[j]+=moved[i]*w}}
+function step(){
+  const o=opt(), totZ0=Z.reduce((a,b)=>a+b,0);
+  const fightOn=o.when!=='never' && (alarmFor(o.when)<=t);
+  const winP=fightOn?o.k2:o.k, pb=1-winP;
+  const after=t>=alarm, trip=(after&&o.travel==='stay')?0.002:0.02;
+  for(let i=0;i<N;i++){
+    const n=S[i]+E[i]+Z[i]+1e-9; let att=poisson(Math.min(Z[i]*LUNGE*DENS[i]*DT*(S[i]/n), S[i]+Z[i]));
+    let bites=Math.min(binom(att,pb),Math.floor(S[i])), kills=Math.min(att-bites,Z[i]);
+    S[i]-=bites;E[i]+=bites;Z[i]-=kills;
+    const turn=binom(E[i],1-Math.exp(-DT/LATENT));E[i]-=turn;Z[i]+=turn;
+  }
+  // travel + fleeing (S and E alike)
+  const mS=new Array(N).fill(0),mE=new Array(N).fill(0),fS=new Array(N).fill(0),fE=new Array(N).fill(0);
+  for(let i=0;i<N;i++){
+    mS[i]=S[i]*trip*DT; mE[i]=binom(E[i],Math.min(1,trip*DT));
+    const nn=S[i]+E[i]+Z[i]+1e-9; if(Z[i]/nn>1e-3&&o.flee>0){fS[i]=S[i]*o.flee*DT; fE[i]=binom(E[i]-mE[i],Math.min(1,o.flee*DT))}
+  }
+  for(let i=0;i<N;i++){S[i]-=mS[i]+fS[i];E[i]-=mE[i]+fE[i]}
+  spread(S,D.travel,mS);spread(S,D.flee,fS);
+  const e2=new Array(N).fill(0);spread(e2,D.travel,mE);spread(e2,D.flee,fE);for(let i=0;i<N;i++)E[i]=Math.round(E[i]+e2[i]);
+  const wz=Z.map(z=>binom(z,0.15*DT)), z2=new Array(N).fill(0); spread(z2,D.walk,wz);
+  for(let i=0;i<N;i++){Z[i]=Math.max(0,Z[i]-wz[i]+Math.round(z2[i]));S[i]=Math.max(0,S[i]);E[i]=Math.max(0,E[i])}
+  t+=DT;
+  const totZ=Z.reduce((a,b)=>a+b,0), totE=E.reduce((a,b)=>a+b,0);
+  if(totZ>=1000&&!isFinite(alarm)){alarm=t;$('msg').textContent=`Day ${t.toFixed(1)}: the alarm sounds. Britain has 1,000 zombies.`}
+  for(let i=0;i<N;i++)if(E[i]+Z[i]>=1)reached[i]=true;
+  if(totZ<0.5&&totE<0.5){done=true;running=false;$('play').textContent='▶ Play';
+    $('msg').textContent=t<3?'It never got going: patient zero lost the first fights. That happens 4 times in 10.':`Stopped on day ${t.toFixed(0)}. ${fmt(GB-S.reduce((a,b)=>a+b,0))} people were turned.`}
+  if(t>=90){done=true;running=false;$('play').textContent='▶ Play'}
+}
+let zHist=[]; // first time totals cross the fight-back thresholds
+function alarmFor(w){const n=+w; if(!zHist[n]){const tz=Z.reduce((a,b)=>a+b,0);if(tz>=n)zHist[n]=t;else return Infinity}return zHist[n]}
+function fmt(n){return Math.round(n).toLocaleString('en-GB')}
+function stats(){
+  const tz=Z.reduce((a,b)=>a+b,0),te=E.reduce((a,b)=>a+b,0),ts=S.reduce((a,b)=>a+b,0);
+  const d=Math.floor(t+1e-6),frac=t-d;$('day').textContent=(frac>0.35&&frac<0.85)?d+'½':Math.round(t);
+  $('sz').textContent=fmt(tz);$('sb').textContent=fmt(te);$('sp').textContent=reached.filter(Boolean).length+' of 105';
+  const tr=1-ts/GB; $('st').textContent=tr<0.01?(tr*100).toFixed(2)+'%':Math.round(tr*100)+'%';
+}
+// ---------- drawing ----------
+const dots=D.dots, rank=dots.map((_,i)=>((i*2654435761)%4294967296)/4294967296);
+let view={x0:-480,x1:380,y0:-560,y1:900};
+function resize(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;draw()}
+function px(x,y){const w=cv.width,h=cv.height,s=Math.min(w/(view.x1-view.x0),h/(view.y1-view.y0));const ox=(w-s*(view.x1-view.x0))/2,oy=(h-s*(view.y1-view.y0))/2;return[ox+(x-view.x0)*s,oy+(view.y1-y)*s,s]}
+function draw(){
+  const w=cv.width,h=cv.height;cx.fillStyle='#0b1022';cx.fillRect(0,0,w,h);
+  for(const poly of D.land){cx.beginPath();poly.p.forEach(([x,y],k)=>{const[a,b]=px(x,y);k?cx.lineTo(a,b):cx.moveTo(a,b)});cx.closePath();
+    cx.fillStyle=poly.ire?'#121829':'#1c2236';cx.fill();cx.strokeStyle='rgba(92,110,150,.8)';cx.lineWidth=1;cx.stroke()}
+  if(!S)return; const s=px(0,0)[2], r=Math.max(1.1,s*2.2);
+  const shareZ=[],shareE=[];for(let i=0;i<N;i++){const n=Math.max(1,S[i]+E[i]+Z[i]);shareZ[i]=Z[i]/n;shareE[i]=E[i]/n}
+  cx.globalCompositeOperation='lighter';
+  for(let k=0;k<dots.length;k++){const[x,y,n]=dots[k];const q=rank[k];let col;
+    if(q<shareZ[n]||(Z[n]>=1&&q===minRank(n)))col='rgba(255,90,58,1)';else if(q<shareZ[n]+shareE[n])col='rgba(190,232,150,.9)';else col='rgba(255,236,200,.55)';
+    const[a,b]=px(x,y);cx.fillStyle=col;cx.beginPath();cx.arc(a,b,col.startsWith('rgba(255,90')?r*1.5:r,0,7);cx.fill()}
+  cx.globalCompositeOperation='source-over';
+}
+const _minr={};function minRank(n){if(_minr[n]===undefined){let m=2;dots.forEach((d,k)=>{if(d[2]===n&&rank[k]<m)m=rank[k]});_minr[n]=m}return _minr[n]}
+// ---------- loop ----------
+let last=0;function loop(ts){if(running){const dt=Math.min(0.1,(ts-last)/1000);acc+=dt*speed*6;while(acc>=1&&!done){step();acc-=1}stats();draw()}last=ts;requestAnimationFrame(loop)}
+// ---------- ui ----------
+const st=$('start');D.names.forEach((n,i)=>{if(!isl[i]){const o=document.createElement('option');o.value=i;o.textContent=n;if(n==='Birmingham')o.selected=true;st.appendChild(o)}});
+$('k').oninput=()=>$('kv').textContent=$('k').value+' in 100';$('k2').oninput=()=>$('k2v').textContent=$('k2').value+' in 100';
+$('play').onclick=()=>{if(done)reset();running=!running;$('play').textContent=running?'❚❚ Pause':'▶ Play'};
+$('reset').onclick=()=>{running=false;zHist=[];$('play').textContent='▶ Play';reset()};
+$('fast').onclick=()=>{speed=speed===1?3:speed===3?8:1;$('fast').textContent='Speed: '+speed+'×'};
+['start'].forEach(id=>$(id).onchange=()=>{$('reset').click()});
+addEventListener('resize',resize);resize();reset();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
