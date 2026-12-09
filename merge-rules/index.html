@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotcrowd · Six ways to merge</title>
+<meta name="description" content="Six ways to merge at roadworks, including two rules from a viewer. Play the traffic simulation yourself: being nice, pushing in, zipper, hold your slot, no overtaking.">
+<link rel="canonical" href="https://dotcrowd.co.uk/merge-rules/">
+<link rel="icon" href="/icon.png">
+<meta property="og:title" content="Six ways to merge · Dotcrowd"><meta property="og:description" content="Being nice at a merge makes your queue slower. Play all six rules yourself."><meta property="og:image" content="https://dotcrowd.co.uk/og.png"><meta property="og:url" content="https://dotcrowd.co.uk/merge-rules/"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curious, honest lab notebook - the result first, the caveats in plain sight
+   IDEA: a test track seen from above - two identical roads, one rule different
+   PICTURE: the live simulation itself, large, under a modest title
+   COLOUR and TYPE: Dotcrowd brand - paper, ink, one coral (you), blue for road B; Bricolage Grotesque (brand font)
+   LAYOUT: title, roads + controls, live stats, then 1,000-run results, then how the model works */
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e7,#14161f);--ink:light-dark(#181b28,#f1ede4);--soft:light-dark(#5a5e6e,#a7aab8);--lane:light-dark(#e3ddd0,#262a38);--line:light-dark(#d8d1c2,#30344400);--card:light-dark(#fbf8f2,#1b1e2a);--coral:#ff5a3a;--blue:light-dark(#2f63f0,#7c9dff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0 0 .3em;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}
+.soft{color:var(--soft)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-bottom:18px}
+.wm{display:inline-flex;align-items:center;letter-spacing:-.01em}.wm i{width:.52em;height:.52em;border-radius:50%;background:var(--coral);display:inline-block;margin:0 .03em;transform:translateY(.07em)}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:62ch;margin:0}
+</style>
+<header class="band" style="padding-bottom:8px">
+  <div class="top"><a class="wm" href="/" style="text-decoration:none;color:inherit" aria-label="Dotcrowd home">d<i></i>tcrowd</a><span class="soft" style="font-weight:400;font-size:15px">Viewer challenge · playable version</span></div>
+  <h1>Being nice at a merge makes the queue slower. A viewer’s rule fixes it.</h1>
+  <p class="lede soft">The Episode 1 road again: one lane closing, the same rush-hour cars on both roads. Six rules this time, three of them from a comment by viewer @agsystems8220. Blue dots started in the closing lane; the coral dot is you. Pick a rule for each road and press play.</p>
+  <p style="margin-top:10px"><a class="btn" href="/zipper-merge/">← The original zipper episode</a></p>
+</header>
+
+<style>
+.sim{background:var(--card);border-radius:20px;padding:clamp(14px,2vw,24px);box-shadow:0 1px 0 var(--lane)}
+.road{margin-bottom:18px}
+.rhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:6px}
+.rhead b{font-size:15px;letter-spacing:.02em}
+.rhead select{min-height:40px}
+.fig{position:relative;height:var(--h,90px)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.stat{font-size:13px;color:var(--soft)}.stat strong{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.you strong{color:var(--coral)}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-top:1px solid var(--lane);padding-top:16px;margin-top:6px}
+.ctrl label{display:flex;align-items:center;gap:10px;font-size:15px}
+input[type=range]{width:160px;accent-color:var(--coral);height:44px}
+.play{background:var(--ink);color:var(--bg);font-weight:700;min-width:110px}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+.verdict{margin-top:14px;font-size:17px;min-height:1.6em}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.clock{margin-left:0}input[type=range]{width:120px}}
+</style>
+<section class="band" style="padding-top:12px">
+  <div class="sim">
+    <div class="road">
+      <div class="rhead"><b>ROAD A</b><select id="pA" aria-label="Rule for road A"></select><span class="soft" id="dA"></span></div>
+      <div class="fig" id="fA"><canvas id="cA"></canvas></div>
+      <div class="stats" id="sA"></div>
+    </div>
+    <div class="road">
+      <div class="rhead"><b>ROAD B</b><select id="pB" aria-label="Rule for road B"></select><span class="soft" id="dB"></span></div>
+      <div class="fig" id="fB"><canvas id="cB"></canvas></div>
+      <div class="stats" id="sB"></div>
+    </div>
+    <div class="ctrl">
+      <button class="play" id="play">Play</button>
+      <button id="again">New rush hour</button>
+      <label>Rush-hour traffic <input type="range" id="inf" min="30" max="46" step="1" value="40"><span id="infv" style="width:5.5em"></span></label>
+      <label>Speed <select id="spd"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+      <span class="clock" id="clock">0:00 / 7:02</span>
+    </div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,28px);margin-top:18px}
+.metric h3{font-size:17px;margin:0 0 4px}.metric p{font-size:14px;margin:0 0 10px}
+.bar{display:grid;grid-template-columns:11.5em minmax(0,1fr) 4.6em;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bar .t{height:16px;border-radius:4px;background:var(--lane);overflow:hidden}.bar .t i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .6s}
+.bar.hi .t i{background:var(--coral)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.runrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.prog{flex:1 1 200px;height:8px;background:var(--lane);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--coral)}
+@media(max-width:820px){.res{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+  <h2 id="resTitle">We ran each rule 2,000 times</h2>
+  <p class="soft" id="resSub" style="max-width:66ch;margin:0">2,000 rush hours per rule, rush-hour traffic at 40%, 7 minutes of simulated time each, the same arrivals for every rule. Coral marks the best rule on each measure. Run your own batch below at whatever traffic you like.</p>
+  <div class="res" id="res"></div>
+  <div class="runrow"><button id="batch">Run 100 per rule in your browser</button><div class="prog"><i id="prog"></i></div><span class="soft" id="bmsg"></span></div>
+</section>
+
+<style>
+.how{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,48px)}
+.how ul{padding-left:1.1em;margin:.4em 0}.how li{margin:.3em 0}
+@media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how" style="padding-bottom:64px">
+  <div>
+    <h2>The six rules</h2>
+    <ul>
+      <li><b>Merge early, no favours:</b> move over at the sign, only into a real gap. Nobody lets anyone in.</li>
+      <li><b>Merge early, be nice:</b> 7 in 10 drivers let a merging car in 1 time in 4. Anyone who has just been let in passes it on, letting up to 2 people in. (The viewer's "kindness cascade".)</li>
+      <li><b>Push in at the end:</b> stay in the closing lane to the cones and force in wherever there's space. Nobody waves anyone through.</li>
+      <li><b>Zipper at the cones:</b> both lanes to the end, then strictly one from each (Episode 1).</li>
+      <li><b>Hold your slot</b> (viewer's rule): 150 m before the cones, each closing-lane car is matched with one open-lane car, which leaves it a space. It slides in at speed anywhere in the last 50 m.</li>
+      <li><b>No overtaking</b> (viewer's rule): nobody passes the other lane, so both lanes move together; switching lanes is allowed only to close a gap.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>How it works, and what it leaves out</h2>
+    <ul>
+      <li>The same road as Episode 1: 1,350 m of 7.5 m cells, the right lane closing 1,125 m in, a warning sign 375 m in. Classic Nagel–Schreckenberg driving with 20% random dawdling.</li>
+      <li>4 minutes of heavy traffic, then a trickle. Delay is extra time versus an empty road, for drivers who arrived during the rush.</li>
+      <li>Left out: trucks, reaction times, aggressive or nervous drivers, and real-world calibration.</li>
+    </ul>
+    <p class="soft" style="font-size:14px">Your browser runs the same rules as our Python model with its own random numbers, so single runs differ; averages land close. Credit: @agsystems8220 for the kindness cascade, hold-your-slot and no-overtaking rules.</p>
+  </div>
+<p style="grid-column:1/-1;font-size:13px" class="soft">© 2026 Dotcrowd. Code: <a href="https://github.com/dotcrowd/dotcrowd.github.io/blob/main/LICENSE" style="color:inherit">PolyForm Noncommercial 1.0.0</a>. Name, logo, designs and videos: all rights reserved.</p>
+</section>
+
+<script>
+{
+const L=180,END=150,SIGN=50,VMAX=5,P=0.2,CELL=7.5,RUSH=240,STEPS=422,LIGHT=0.12,FREE=L/4.5,HOLD_FROM=END-20;
+const RULES={early_strict:"Merge early, no favours",early_nice:"Merge early, be nice",greedy:"Push in at the end",zipper:"Zipper at the cones",hold:"Hold your slot",no_overtake:"No overtaking"};
+const ORDER=Object.keys(RULES);
+const DESC={early_strict:"move over at the sign, only into real gaps",early_nice:"nice drivers let people in, and pass it on",greedy:"use the lane to the end, force in, never wave anyone through",zipper:"both lanes to the cones, then one from each",hold:"agree your slot 150 m back, slide in smoothly",no_overtake:"nobody passes the other lane, lanes move together"};
+const PUB={"early_strict": {"q": 927, "d": 47.1, "o": 68.7, "c": 25.8}, "early_nice": {"q": 1065, "d": 49.0, "o": 81.9, "c": 17.1}, "greedy": {"q": 443, "d": 59.7, "o": 50.5, "c": 68.6}, "zipper": {"q": 472, "d": 59.7, "o": 83.3, "c": 37.1}, "hold": {"q": 442, "d": 53.9, "o": 65.4, "c": 42.1}, "no_overtake": {"q": 864, "d": 63.8, "o": 63.2, "c": 64.5}};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function Sim(rule,inflow,seed){
+  const arr=rng(seed),dyn=rng(seed*7919+ORDER.indexOf(rule));
+  const turns=rule==="zipper"||rule==="no_overtake",zone=rule==="hold"?7:4,speedy=rule==="hold";
+  let cars=[],nid=0,t=0,owe=false,you=null,youTime=null,through=0,dl={0:[],1:[]},qmax=0,q=0;
+  function queueLen(){
+    const xs=cars.filter(c=>c.x<END&&c.v<=1).map(c=>c.x).sort((a,b)=>a-b);
+    if(!xs.length)return 0;let start=null,cur=[xs[0]];const st=[];
+    for(let i=1;i<xs.length;i++){if(xs[i]-cur[cur.length-1]<=5)cur.push(xs[i]);else{st.push(cur);cur=[xs[i]]}}st.push(cur);
+    for(const c of st)if(c.length>=4){start=start===null?c[0]:Math.min(start,c[0])}
+    return start===null?0:(END-start)*CELL}
+  const backOf=(o,c)=>{for(let x=c.x-1;x>Math.max(-1,c.x-VMAX-2);x--)if(o[0][x])return o[0][x];return null};
+  function step(){
+    const o=[new Array(L+12).fill(null),new Array(L+12).fill(null)];
+    for(const c of cars){c.pl=c.lane;o[c.lane][c.x]=c}
+    const byid=new Map(cars.map(c=>[c.id,c]));
+    if(rule==="no_overtake"){
+      for(const c of [...cars].sort((a,b)=>b.x-a.x)){
+        if(c.x>=END-12||c.x<2)continue;const ol=1-c.lane;if(o[ol][c.x])continue;
+        const gapIn=l=>{for(let y=c.x+1;y<c.x+12;y++)if(o[l][y])return y-c.x-1;return 11};
+        let behind=null;for(let y=c.x-1;y>c.x-3;y--)if(y>=0&&o[ol][y]){behind=o[ol][y];break}
+        if(gapIn(ol)>=gapIn(c.lane)+4&&!behind){o[c.lane][c.x]=null;c.lane=ol;o[ol][c.x]=c}}}
+    if(rule==="hold"){
+      for(const c of cars.filter(c=>c.lane===1&&!c.taken&&c.x>=HOLD_FROM).sort((a,b)=>b.x-a.x)){
+        const cand=cars.filter(b=>b.lane===0&&b.partner===null&&b.orig===0&&b.x>=c.x-14&&b.x<c.x&&!b.how);
+        if(cand.length){const b=cand.reduce((p,q)=>q.x>p.x?q:p);b.partner=c.id;c.taken=true}}
+      for(const c of cars.filter(c=>c.lane===1&&c.taken&&c.x>=END-zone).sort((a,b)=>b.x-a.x)){
+        const b=cars.find(b=>b.partner===c.id)||null;
+        if(o[0][c.x]||(b&&b.lane===0&&b.x>=c.x))continue;
+        const bk=backOf(o,c);if(bk&&bk!==b&&c.x-bk.x<=1+bk.v)continue;
+        o[1][c.x]=null;c.lane=0;c.how="turn";
+        let a=null;for(let x=c.x+1;x<c.x+VMAX+2;x++)if(o[0][x]){a=x;break}c.v=Math.min(c.v,a===null?VMAX:a-c.x-1);
+        o[0][c.x]=c;if(b)b.partner=-1}}
+    for(const c of cars.filter(c=>c.lane===1&&!(rule==="hold"&&c.taken)).sort((a,b)=>b.x-a.x)){
+      const want=(rule==="early_strict"||rule==="early_nice")?c.x>=SIGN:c.x>=END-zone;
+      if(!want||o[0][c.x])continue;
+      const back=backOf(o,c),free=!back||c.x-back.x>1+back.v;let how="gap";
+      if(!free){
+        if(turns&&owe)how="turn";
+        else if(rule==="early_nice"&&back.budget>0&&dyn()<back.kind){how="let";back.budget--;back.v=Math.min(back.v,1)}
+        else if(rule==="greedy"&&c.x>=END-1&&c.x-back.x>1)how="gap";
+        else continue}
+      o[1][c.x]=null;c.lane=0;c.how=how;
+      if(how==="let"){c.kind=0.85;c.budget=2}
+      if(speedy){let a=null;for(let x=c.x+1;x<c.x+VMAX+2;x++)if(o[0][x]){a=x;break}c.v=Math.min(c.v,a===null?VMAX:a-c.x-1)}else c.v=Math.min(c.v,2);
+      o[0][c.x]=c;if(how==="turn")owe=false}
+    const nv=new Map();
+    for(const lane of [0,1]){
+      const xs=[];for(let x=0;x<o[lane].length;x++)if(o[lane][x])xs.push(x);
+      xs.forEach((x,i)=>{const c=o[lane][x];let gap=i+1<xs.length?xs[i+1]-x-1:1e6;
+        if(lane===1)gap=Math.min(gap,END-x-1);
+        else if(rule==="hold"&&c.partner!==null&&c.partner>=0){const p=byid.get(c.partner);if(p&&p.lane===1)gap=Math.min(gap,Math.max(0,p.x-x-1+(p.x<END-zone?1:0)))}
+        else if(turns&&owe&&x>=END-zone-8&&x<END){for(let y=x+1;y<Math.min(END,x+4);y++){const w=o[1][y];if(w&&w.v<=1){gap=Math.min(gap,Math.max(0,y-x-2));break}}}
+        let v=Math.min(c.v+1,VMAX,gap);if(v>0&&dyn()<P)v--;nv.set(c.id,v)})}
+    if(rule==="no_overtake"){
+      for(const lane of [0,1]){const other=[];for(let x=0;x<o[1-lane].length;x++)if(o[1-lane][x])other.push(x);
+        for(let x=0;x<o[lane].length;x++){const c=o[lane][x];if(!c||x>=END-2)continue;
+          const a=other.find(y=>y>=x&&y<END);if(a!==undefined){const cap=a+nv.get(o[1-lane][a].id)-x;nv.set(c.id,Math.max(0,Math.min(nv.get(c.id),cap)))}}}}
+    for(const c of cars){c.v=nv.get(c.id);c.px=c.x;c.x+=c.v;if(turns&&c.lane===0&&c.how===""&&c.orig===0&&c.px<END&&END<=c.x)owe=true}
+    const keep=[];for(const c of cars){if(c.x>=L){through++;if(c.tin<RUSH)dl[c.orig].push(t-c.tin-FREE);if(c.id===you)youTime=t-c.tin}else keep.push(c)}cars=keep;
+    for(const lane of [0,1]){const r=arr(),k=arr(),rate=t<RUSH?inflow:LIGHT;
+      if(r<rate&&!cars.some(c=>c.x<=1&&c.lane===lane)){const c={id:nid++,lane,pl:lane,orig:lane,x:0,px:0,v:3,tin:t,kind:k<0.7?0.25:0,budget:1,how:"",partner:null,taken:false};cars.push(c);if(you===null&&lane===1&&t>=150)you=c.id}}
+    q=queueLen();qmax=Math.max(qmax,q);t++}
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  return{step,get t(){return t},get cars(){return cars},get q(){return q},get qmax(){return qmax},get through(){return through},get you(){return you},get youTime(){return youTime},
+    get delay(){return avg(dl[0].concat(dl[1]))},get dOpen(){return avg(dl[0])},get dClose(){return avg(dl[1])},done:()=>t>=STEPS}}
+
+const $=id=>document.getElementById(id);
+for(const s of ["pA","pB"])$(s).innerHTML=Object.entries(RULES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("pA").value="early_nice";$("pB").value="hold";
+let seed=309,sims={},playing=false,acc=0,last=0,smooth={A:0,B:0};
+const inflow=()=>+$("inf").value/100;
+function reset(){sims.A=Sim($("pA").value,inflow(),seed);sims.B=Sim($("pB").value,inflow(),seed);smooth={A:0,B:0};acc=0;
+  $("dA").textContent=DESC[$("pA").value];$("dB").textContent=DESC[$("pB").value];$("verdict").textContent="";draw(0)}
+function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+const probe=document.createElement("span");probe.style.display="none";document.body.appendChild(probe);
+function css(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+function drawRoad(key,f){
+  const cv=$("c"+key),fig=$("f"+key),W=fig.clientWidth,segs=W<700?2:1,rowH=74,H=segs*rowH+18;
+  fig.style.setProperty("--h",H+"px");const dpr=devicePixelRatio||1;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const per=Math.ceil(L/segs),px=(W-4)/per,ink=css("--ink"),lane=css("--lane"),soft=css("--soft"),coral="#ff5a3a",blue=css("--blue")||"#3a7bff";
+  const S=sims[key],laneH=Math.max(11,Math.min(20,px*2.3)),r=Math.max(1.8,Math.min(5.5,px*.56));
+  const pos=(x,ln)=>{const s=Math.min(segs-1,Math.floor(x/per));return[2+(x-s*per)*px,8+s*rowH+16+ln*(laneH+3)]};
+  for(let s=0;s<segs;s++){const y=8+s*rowH+16,x0=s*per,x1=Math.min(L,(s+1)*per);
+    g.fillStyle=lane;g.beginPath();g.roundRect(2,y-laneH/2,(x1-x0)*px,laneH,4);g.fill();
+    const e=Math.min(x1,END);if(e>x0){g.beginPath();g.roundRect(2,y+laneH+3-laneH/2,(e-x0)*px,laneH,4);g.fill()}}
+  g.font="12px 'Bricolage Grotesque',sans-serif";g.fillStyle=soft;
+  const pol=key==="A"?$("pA").value:$("pB").value,early=pol.startsWith("early"),mk=early?SIGN:pol==="hold"?HOLD_FROM:END-4;
+  const [mx,my]=pos(mk,1);g.fillRect(mx,my+laneH/2+2,2,8);g.fillText(early?"merge sign":pol==="hold"?"agree slots":"merge here",Math.min(mx+5,W-80),my+laneH/2+12);
+  const [ex,ey]=pos(END-.01,1);g.fillText("lane ends",Math.min(ex-52,W-60),ey-laneH*1.6-6);
+  let yp=null;
+  for(const c of S.cars){const xx=c.px+(c.x-c.px)*f,ln=c.pl+(c.lane-c.pl)*Math.min(1,f*1.5);if(xx>=L)continue;
+    const [x,y]=pos(xx,ln);if(c.id===S.you){yp=[x,y];continue}g.fillStyle=c.orig===1?blue:ink;g.beginPath();g.arc(x+px/2,y,r,0,7);g.fill()}
+  if(yp){g.fillStyle=coral;g.beginPath();g.arc(yp[0]+px/2,yp[1],r*1.9,0,7);g.fill();g.font="700 12px 'Bricolage Grotesque',sans-serif";g.fillText("you",yp[0]-22,yp[1]-10)}
+  smooth[key]+=(S.q-smooth[key])*0.08;const s=v=>v===null?"—":Math.round(v)+" s";
+  const st=[["Longest tailback",Math.round(S.qmax/10)*10+" m"],["Avg delay",s(S.delay)],["Open lane",s(S.dOpen)],["Closing lane",s(S.dClose)]];
+  $("s"+key).innerHTML=st.map(([a,b])=>`<div class="stat">${a}<strong>${b}</strong></div>`).join("")}
+function draw(f){drawRoad("A",f);drawRoad("B",f);$("clock").textContent=fmt(sims.A.t)+" / "+fmt(STEPS)}
+function verdict(){const a=sims.A,b=sims.B,na=RULES[$("pA").value],nb=RULES[$("pB").value];
+  $("verdict").innerHTML=`Run done. Longest tailback: <b>${na}</b> ${Math.round(a.qmax)} m vs <b>${nb}</b> ${Math.round(b.qmax)} m. Average delay: ${Math.round(a.delay)} s vs ${Math.round(b.delay)} s. One run is luck — see the 2,000-run results below.`}
+function loop(ts){if(!playing)return;const dt=Math.min(.1,(ts-last)/1000);last=ts;acc+=dt*10*+$("spd").value;
+  while(acc>=1&&!sims.A.done()){sims.A.step();sims.B.step();acc-=1}
+  if(sims.A.done()){playing=false;$("play").textContent="Replay";draw(0);verdict();return}
+  draw(acc);requestAnimationFrame(loop)}
+$("play").onclick=()=>{if(sims.A.done())reset();playing=!playing;$("play").textContent=playing?"Pause":"Play";if(playing){last=performance.now();requestAnimationFrame(loop)}};
+$("again").onclick=()=>{seed=Math.floor(Math.random()*1e6);playing=false;$("play").textContent="Play";reset()};
+$("pA").onchange=$("pB").onchange=()=>{playing=false;$("play").textContent="Play";reset()};
+$("inf").oninput=()=>{$("infv").textContent=$("inf").value+"% busy";};$("inf").onchange=()=>{playing=false;$("play").textContent="Play";reset()};
+$("infv").textContent=$("inf").value+"% busy";
+function results(data){
+  const M=[["Longest tailback","Shorter is better. Measured back from the cones.","q"," m"],["Average delay","Extra seconds per driver vs an empty road.","d"," s"],["Open lane","Delay for drivers who queued in the lane that stays open.","o"," s"],["Closing lane","Delay for drivers who started in the lane that ends.","c"," s"]];
+  $("res").innerHTML=M.map(([t,p,k,u])=>{const mx=Math.max(...Object.values(data).map(r=>r[k]));const best=Object.keys(data).reduce((a,b)=>data[a][k]<=data[b][k]?a:b);
+    return `<div class="metric"><h3>${t}</h3><p class="soft">${p}</p>${Object.entries(data).map(([r,v])=>`<div class="bar${r===best?" hi":""}"><span>${RULES[r]}</span><span class="t"><i style="width:${(v[k]/mx*100).toFixed(1)}%"></i></span><span>${Math.round(v[k])}${u}</span></div>`).join("")}</div>`}).join("")}
+results(PUB);
+$("batch").onclick=()=>{const N=100,inf=inflow(),out={};for(const r of ORDER)out[r]={q:0,d:0,o:0,c:0};let i=0;$("batch").disabled=true;
+  const go=()=>{const t0=performance.now();while(i<N&&performance.now()-t0<40){for(const r of ORDER){const s=Sim(r,inf,1000+i);while(!s.done())s.step();out[r].q+=s.qmax;out[r].d+=s.delay||0;out[r].o+=s.dOpen||0;out[r].c+=s.dClose||0}i++}
+    $("prog").style.width=(i/N*100)+"%";$("bmsg").textContent=i+" / "+N+" runs";
+    if(i<N)setTimeout(go,0);else{const d={};for(const r in out)d[r]={q:out[r].q/N,d:out[r].d/N,o:out[r].o/N,c:out[r].c/N};results(d);
+      $("resTitle").textContent="Your batch: 100 runs per rule";$("resSub").textContent=`Rush-hour traffic at ${Math.round(inf*100)}%, run in your browser just now. Coral marks the best rule on each measure.`;$("batch").disabled=false;$("bmsg").textContent="Done"}};go()};
+const ro=new ResizeObserver(()=>draw(acc));ro.observe($("fA"));
+reset();
+}
+
+</script>
+</body>
+</html>
