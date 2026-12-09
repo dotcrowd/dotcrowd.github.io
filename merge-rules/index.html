@@ -78,6 +78,7 @@ input[type=range]{width:160px;accent-color:var(--coral);height:44px}
       <button class="play" id="play">Play</button>
       <button id="again">New rush hour</button>
       <label>Rush-hour traffic <input type="range" id="inf" min="30" max="46" step="1" value="40"><span id="infv" style="width:5.5em"></span></label>
+      <label>Lane split (open / closing) <select id="spl"><option value="0.5" selected>Even</option><option value="0.6">60 / 40</option><option value="0.7">70 / 30</option><option value="0.8">80 / 20</option></select></label>
       <label>Speed <select id="spd"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
       <span class="clock" id="clock">0:00 / 7:02</span>
     </div>
@@ -117,7 +118,7 @@ input[type=range]{width:160px;accent-color:var(--coral);height:44px}
       <li><b>Push in at the end:</b> stay in the closing lane to the cones and force in wherever there's space. Nobody waves anyone through.</li>
       <li><b>Zipper at the cones:</b> both lanes to the end, then strictly one from each (Episode 1).</li>
       <li><b>Hold your slot</b> (viewer's rule): 150 m before the cones, each closing-lane car is matched with one open-lane car, which leaves it a space. It slides in at speed anywhere in the last 50 m.</li>
-      <li><b>No overtaking</b> (viewer's rule): nobody passes the other lane, so both lanes move together; switching lanes is allowed only to close a gap.</li>
+      <li><b>Hold position</b> (viewer's rule, as he wrote it): after the warning sign nobody overtakes the other lane, so the two lanes act as one shared queue. Switching lanes is allowed to close a gap, and at the cones you merge back into your own place.</li>
     </ul>
   </div>
   <div>
@@ -127,7 +128,7 @@ input[type=range]{width:160px;accent-color:var(--coral);height:44px}
       <li>4 minutes of heavy traffic, then a trickle. Delay is extra time versus an empty road, for drivers who arrived during the rush.</li>
       <li>Left out: trucks, reaction times, aggressive or nervous drivers, and real-world calibration.</li>
     </ul>
-    <p class="soft" style="font-size:14px">Your browser runs the same rules as our Python model with its own random numbers, so single runs differ; averages land close. Credit: @agsystems8220 for the kindness cascade, hold-your-slot and no-overtaking rules.</p>
+    <p class="soft" style="font-size:14px">Your browser runs the same rules as our Python model with its own random numbers, so single runs differ; averages land close. Credit: @agsystems8220 for the uneven-traffic test, the kindness cascade and the hold-position rule. "Hold your slot" is our softer version of his idea.</p>
   </div>
 <p style="grid-column:1/-1;font-size:13px" class="soft">© 2026 Dotcrowd. Code: <a href="https://github.com/dotcrowd/dotcrowd.github.io/blob/main/LICENSE" style="color:inherit">PolyForm Noncommercial 1.0.0</a>. Name, logo, designs and videos: all rights reserved.</p>
 </section>
@@ -135,15 +136,15 @@ input[type=range]{width:160px;accent-color:var(--coral);height:44px}
 <script>
 {
 const L=180,END=150,SIGN=50,VMAX=5,P=0.2,CELL=7.5,RUSH=240,STEPS=422,LIGHT=0.12,FREE=L/4.5,HOLD_FROM=END-20;
-const RULES={early_strict:"Merge early, no favours",early_nice:"Merge early, be nice",greedy:"Push in at the end",zipper:"Zipper at the cones",hold:"Hold your slot",no_overtake:"No overtaking"};
+const RULES={early_strict:"Merge early, no favours",early_nice:"Merge early, be nice",greedy:"Push in at the end",zipper:"Zipper at the cones",hold:"Hold your slot",hold_position:"Hold position"};
 const ORDER=Object.keys(RULES);
-const DESC={early_strict:"move over at the sign, only into real gaps",early_nice:"nice drivers let people in, and pass it on",greedy:"use the lane to the end, force in, never wave anyone through",zipper:"both lanes to the cones, then one from each",hold:"agree your slot 150 m back, slide in smoothly",no_overtake:"nobody passes the other lane, lanes move together"};
-const PUB={"early_strict": {"q": 927, "d": 47.1, "o": 68.7, "c": 25.8}, "early_nice": {"q": 1065, "d": 49.0, "o": 81.9, "c": 17.1}, "greedy": {"q": 443, "d": 59.7, "o": 50.5, "c": 68.6}, "zipper": {"q": 472, "d": 59.7, "o": 83.3, "c": 37.1}, "hold": {"q": 442, "d": 53.9, "o": 65.4, "c": 42.1}, "no_overtake": {"q": 864, "d": 63.8, "o": 63.2, "c": 64.5}};
+const DESC={early_strict:"move over at the sign, only into real gaps",early_nice:"nice drivers let people in, and pass it on",greedy:"use the lane to the end, force in, never wave anyone through",zipper:"both lanes to the cones, then one from each",hold:"agree your slot 150 m back, slide in smoothly",hold_position:"no overtaking after the sign; merge back into your own place"};
+const PUB={"early_strict": {"q": 927, "d": 47.1, "o": 68.7, "c": 25.8}, "early_nice": {"q": 1065, "d": 49.0, "o": 81.9, "c": 17.1}, "greedy": {"q": 443, "d": 59.7, "o": 50.5, "c": 68.6}, "zipper": {"q": 472, "d": 59.7, "o": 83.3, "c": 37.1}, "hold": {"q": 442, "d": 53.9, "o": 65.4, "c": 42.1}, "hold_position": {"q": 594, "d": 69.4, "o": 69.0, "c": 69.7}};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
-function Sim(rule,inflow,seed){
+function Sim(rule,inflow,seed,split=0.5){const in0=inflow*2*split,in1=inflow*2*(1-split);
   const arr=rng(seed),dyn=rng(seed*7919+ORDER.indexOf(rule));
-  const turns=rule==="zipper"||rule==="no_overtake",zone=rule==="hold"?7:4,speedy=rule==="hold";
+  const turns=rule==="zipper",HP=rule==="hold_position",zone=(rule==="hold"||HP)?7:4,speedy=rule==="hold"||HP;
   let cars=[],nid=0,t=0,owe=false,you=null,youTime=null,through=0,dl={0:[],1:[]},qmax=0,q=0;
   function queueLen(){
     const xs=cars.filter(c=>c.x<END&&c.v<=1).map(c=>c.x).sort((a,b)=>a-b);
@@ -156,9 +157,9 @@ function Sim(rule,inflow,seed){
     const o=[new Array(L+12).fill(null),new Array(L+12).fill(null)];
     for(const c of cars){c.pl=c.lane;o[c.lane][c.x]=c}
     const byid=new Map(cars.map(c=>[c.id,c]));
-    if(rule==="no_overtake"){
+    if(HP){
       for(const c of [...cars].sort((a,b)=>b.x-a.x)){
-        if(c.x>=END-12||c.x<2)continue;const ol=1-c.lane;if(o[ol][c.x])continue;
+        if(c.x>=END-12||c.x<SIGN)continue;const ol=1-c.lane;if(o[ol][c.x])continue;
         const gapIn=l=>{for(let y=c.x+1;y<c.x+12;y++)if(o[l][y])return y-c.x-1;return 11};
         let behind=null;for(let y=c.x-1;y>c.x-3;y--)if(y>=0&&o[ol][y]){behind=o[ol][y];break}
         if(gapIn(ol)>=gapIn(c.lane)+4&&!behind){o[c.lane][c.x]=null;c.lane=ol;o[ol][c.x]=c}}}
@@ -179,6 +180,7 @@ function Sim(rule,inflow,seed){
       const back=backOf(o,c),free=!back||c.x-back.x>1+back.v;let how="gap";
       if(!free){
         if(turns&&owe)how="turn";
+        else if(HP&&c.x-back.x>=1)how="turn";
         else if(rule==="early_nice"&&back.budget>0&&dyn()<back.kind){how="let";back.budget--;back.v=Math.min(back.v,1)}
         else if(rule==="greedy"&&c.x>=END-1&&c.x-back.x>1)how="gap";
         else continue}
@@ -194,13 +196,13 @@ function Sim(rule,inflow,seed){
         else if(rule==="hold"&&c.partner!==null&&c.partner>=0){const p=byid.get(c.partner);if(p&&p.lane===1)gap=Math.min(gap,Math.max(0,p.x-x-1+(p.x<END-zone?1:0)))}
         else if(turns&&owe&&x>=END-zone-8&&x<END){for(let y=x+1;y<Math.min(END,x+4);y++){const w=o[1][y];if(w&&w.v<=1){gap=Math.min(gap,Math.max(0,y-x-2));break}}}
         let v=Math.min(c.v+1,VMAX,gap);if(v>0&&dyn()<P)v--;nv.set(c.id,v)})}
-    if(rule==="no_overtake"){
+    if(HP){
       for(const lane of [0,1]){const other=[];for(let x=0;x<o[1-lane].length;x++)if(o[1-lane][x])other.push(x);
-        for(let x=0;x<o[lane].length;x++){const c=o[lane][x];if(!c||x>=END-2)continue;
+        for(let x=0;x<o[lane].length;x++){const c=o[lane][x];if(!c||x>=END-2||x<SIGN)continue;
           const a=other.find(y=>y>=x&&y<END);if(a!==undefined){const cap=a+nv.get(o[1-lane][a].id)-x;nv.set(c.id,Math.max(0,Math.min(nv.get(c.id),cap)))}}}}
     for(const c of cars){c.v=nv.get(c.id);c.px=c.x;c.x+=c.v;if(turns&&c.lane===0&&c.how===""&&c.orig===0&&c.px<END&&END<=c.x)owe=true}
     const keep=[];for(const c of cars){if(c.x>=L){through++;if(c.tin<RUSH)dl[c.orig].push(t-c.tin-FREE);if(c.id===you)youTime=t-c.tin}else keep.push(c)}cars=keep;
-    for(const lane of [0,1]){const r=arr(),k=arr(),rate=t<RUSH?inflow:LIGHT;
+    for(const lane of [0,1]){const r=arr(),k=arr(),rate=t<RUSH?(lane===0?in0:in1):LIGHT;
       if(r<rate&&!cars.some(c=>c.x<=1&&c.lane===lane)){const c={id:nid++,lane,pl:lane,orig:lane,x:0,px:0,v:3,tin:t,kind:k<0.7?0.25:0,budget:1,how:"",partner:null,taken:false};cars.push(c);if(you===null&&lane===1&&t>=150)you=c.id}}
     q=queueLen();qmax=Math.max(qmax,q);t++}
   const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -211,8 +213,8 @@ const $=id=>document.getElementById(id);
 for(const s of ["pA","pB"])$(s).innerHTML=Object.entries(RULES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
 $("pA").value="early_nice";$("pB").value="hold";
 let seed=309,sims={},playing=false,acc=0,last=0,smooth={A:0,B:0};
-const inflow=()=>+$("inf").value/100;
-function reset(){sims.A=Sim($("pA").value,inflow(),seed);sims.B=Sim($("pB").value,inflow(),seed);smooth={A:0,B:0};acc=0;
+const inflow=()=>+$("inf").value/100;const split=()=>+$("spl").value;
+function reset(){sims.A=Sim($("pA").value,inflow(),seed,split());sims.B=Sim($("pB").value,inflow(),seed,split());smooth={A:0,B:0};acc=0;
   $("dA").textContent=DESC[$("pA").value];$("dB").textContent=DESC[$("pB").value];$("verdict").textContent="";draw(0)}
 function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 const probe=document.createElement("span");probe.style.display="none";document.body.appendChild(probe);
@@ -248,7 +250,7 @@ function loop(ts){if(!playing)return;const dt=Math.min(.1,(ts-last)/1000);last=t
   draw(acc);requestAnimationFrame(loop)}
 $("play").onclick=()=>{if(sims.A.done())reset();playing=!playing;$("play").textContent=playing?"Pause":"Play";if(playing){last=performance.now();requestAnimationFrame(loop)}};
 $("again").onclick=()=>{seed=Math.floor(Math.random()*1e6);playing=false;$("play").textContent="Play";reset()};
-$("pA").onchange=$("pB").onchange=()=>{playing=false;$("play").textContent="Play";reset()};
+$("spl").onchange=$("pA").onchange=$("pB").onchange=()=>{playing=false;$("play").textContent="Play";reset()};
 $("inf").oninput=()=>{$("infv").textContent=$("inf").value+"% busy";};$("inf").onchange=()=>{playing=false;$("play").textContent="Play";reset()};
 $("infv").textContent=$("inf").value+"% busy";
 function results(data){
@@ -257,7 +259,7 @@ function results(data){
     return `<div class="metric"><h3>${t}</h3><p class="soft">${p}</p>${Object.entries(data).map(([r,v])=>`<div class="bar${r===best?" hi":""}"><span>${RULES[r]}</span><span class="t"><i style="width:${(v[k]/mx*100).toFixed(1)}%"></i></span><span>${Math.round(v[k])}${u}</span></div>`).join("")}</div>`}).join("")}
 results(PUB);
 $("batch").onclick=()=>{const N=100,inf=inflow(),out={};for(const r of ORDER)out[r]={q:0,d:0,o:0,c:0};let i=0;$("batch").disabled=true;
-  const go=()=>{const t0=performance.now();while(i<N&&performance.now()-t0<40){for(const r of ORDER){const s=Sim(r,inf,1000+i);while(!s.done())s.step();out[r].q+=s.qmax;out[r].d+=s.delay||0;out[r].o+=s.dOpen||0;out[r].c+=s.dClose||0}i++}
+  const go=()=>{const t0=performance.now();while(i<N&&performance.now()-t0<40){for(const r of ORDER){const s=Sim(r,inf,1000+i,split());while(!s.done())s.step();out[r].q+=s.qmax;out[r].d+=s.delay||0;out[r].o+=s.dOpen||0;out[r].c+=s.dClose||0}i++}
     $("prog").style.width=(i/N*100)+"%";$("bmsg").textContent=i+" / "+N+" runs";
     if(i<N)setTimeout(go,0);else{const d={};for(const r in out)d[r]={q:out[r].q/N,d:out[r].d/N,o:out[r].o/N,c:out[r].c/N};results(d);
       $("resTitle").textContent="Your batch: 100 runs per rule";$("resSub").textContent=`Rush-hour traffic at ${Math.round(inf*100)}%, run in your browser just now. Coral marks the best rule on each measure.`;$("batch").disabled=false;$("bmsg").textContent="Done"}};go()};
