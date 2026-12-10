@@ -1,16 +1,11 @@
-# Dotcrowd simulations
+# Dotcrowd
 
 Live at **https://dotcrowd.co.uk**
 
-Playable versions of every Dotcrowd episode. Each folder is one experiment: the web page plus the Python model it came from.
+The website for Dotcrowd, the YouTube channel that settles everyday and "what if" questions with simulations. Every episode's simulation is playable on the site once the episode is out, with its settings and assumptions shown on the page.
 
-| Episode | Question | Play |
-|---|---|---|
-| 001 | Zipper merge vs early merge | [dotcrowd.co.uk/zipper-merge](https://dotcrowd.co.uk/zipper-merge/) |
+## Copyright
 
-Models use a fixed random seed, so anyone can rerun them and get the same numbers.
+© 2026 Dotcrowd. All rights reserved. This covers everything in this repository: the code, the Dotcrowd name and logo, the page designs and all text and graphics. Nothing here is licensed for reuse.
 
-## Licence
-
-Code: [PolyForm Noncommercial 1.0.0](LICENSE), free for personal, educational and research use; no commercial use without permission.
-Name, logo, designs and videos: © 2026 Dotcrowd, all rights reserved. See [NOTICE.md](NOTICE.md).
+The simulation code is available privately on request to anyone who wants to check a published result. Contact Dotcrowd through the YouTube channel: https://www.youtube.com/@dotcrowd

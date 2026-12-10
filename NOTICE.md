@@ -1,7 +1,7 @@
 # What you may and may not use
 
-**Code (free for non-commercial use).** The simulation models (`*.py`) and the code of the playable pages are licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE). You're welcome to read, run, change and share them for personal study, teaching, research and hobby projects. Commercial use, including use in monetised videos, needs written permission.
+Everything in this repository and on dotcrowd.co.uk is © 2026 Dotcrowd. All rights reserved. That includes the code of the playable pages, the Dotcrowd name, the d●tcrowd wordmark, the coral-dot logo (`icon.png`), the visual design of the pages, and all Dotcrowd videos, thumbnails, scripts and graphics.
 
-**Brand and creative work (all rights reserved).** The Dotcrowd name, the d●tcrowd wordmark, the coral-dot logo and profile picture (`icon.png`), the visual design of the pages, and all Dotcrowd videos, thumbnails, scripts and graphics are © 2026 Dotcrowd. All rights reserved. They are not covered by the code licence.
+You may use the site and play the simulations in your browser. You may not copy, modify, redistribute or reuse any of it without written permission.
 
-For permission requests, contact Dotcrowd through the YouTube channel.
+Want to check one of our results? The simulation code is available privately on request. For this, or any permission request, contact Dotcrowd through the YouTube channel: https://www.youtube.com/@dotcrowd
