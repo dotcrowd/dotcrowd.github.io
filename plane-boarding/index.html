@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotcrowd · The fastest way to board a plane</title>
+<meta name="description" content="Board a 180-seat plane yourself. Front to back, back to front, no order, window-middle-aisle, reverse pyramid, the Steffen method, or your own order.">
+<link rel="canonical" href="https://dotcrowd.co.uk/plane-boarding/">
+<link rel="icon" href="/icon.png">
+<meta property="og:title" content="The fastest way to board a plane · Dotcrowd"><meta property="og:description" content="Back to front is one of the slowest. Board the plane yourself and try your own order.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e7,#14161f);--ink:light-dark(#181b28,#f1ede4);--soft:light-dark(#5a5e6e,#a7aab8);--lane:light-dark(#e3ddd0,#262a38);--card:light-dark(#fbf8f2,#1b1e2a);--coral:#ff5a3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .3em;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:20px}
+.soft{color:var(--soft)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-bottom:18px}
+.wm{display:inline-flex;align-items:center;letter-spacing:-.01em;text-decoration:none;color:inherit}.wm i{width:.52em;height:.52em;border-radius:50%;background:var(--coral);display:inline-block;margin:0 .03em;transform:translateY(.07em)}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:64ch;margin:0}
+.sim{background:var(--card);border-radius:20px;padding:clamp(14px,2vw,24px);box-shadow:0 1px 0 var(--lane)}
+.fig{position:relative;height:clamp(300px,42vw,460px)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.stat{font-size:13px;color:var(--soft)}.stat strong{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.you strong{color:var(--coral)}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-top:1px solid var(--lane);padding-top:16px;margin-top:12px}
+.ctrl label{display:flex;align-items:center;gap:10px;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--coral);height:44px}
+.play{background:var(--ink);color:var(--bg);font-weight:700;min-width:110px}
+.you-btn{border-color:var(--coral);color:var(--coral);font-weight:700}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+#msg{margin:10px 0 0;font-size:15px;min-height:1.5em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--lane);font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:700}
+tr.win td{color:var(--coral);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.big{font-size:clamp(40px,6vw,72px);font-weight:800;color:var(--coral);line-height:1}
+footer{border-top:1px solid var(--lane)}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>.fig{height:clamp(220px,30vw,360px)}.row2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.custom{display:none;gap:10px 18px;flex-wrap:wrap;margin-top:10px}.custom.on{display:flex}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <div class="top"><a class="wm" href="/" aria-label="Dotcrowd home">d<i></i>tcrowd</a><span class="soft" style="font-weight:400;font-size:15px">Episode 004 · playable version</span></div>
+  <h1>Board the plane yourself.</h1>
+  <p class="lede soft">180 passengers, 30 rows, 1 aisle. Every passenger is a dot. Pick a boarding order and press play, or build your own and see if you can beat the Steffen method. You're the coral dot in 23F.</p>
+</header>
+
+<section class="band" style="padding-top:12px">
+  <div class="sim">
+    <div class="fig"><canvas id="cv" role="img" aria-label="Top-down view of a plane cabin with passengers boarding"></canvas></div>
+    <div class="legend"><span><i style="background:#5f7fd2"></i>walking or waiting</span><span><i style="background:#ffc45c"></i>lifting a bag</span><span><i style="background:#e84034"></i>someone standing up to let them in</span><span><i style="background:#e2dccd"></i>seated</span><span><i style="background:#ff5a3a"></i>you, 23F</span></div>
+    <div class="stats">
+      <div class="stat">Boarding time<strong id="sTime">0:00</strong></div>
+      <div class="stat">Seated<strong id="sSeat">0 / 180</strong></div>
+      <div class="stat">Lifting bags now<strong id="sBag">0</strong></div>
+      <div class="stat you">You sat down at<strong id="sYou">–</strong></div>
+    </div>
+    <div class="ctrl">
+      <label>Order <select id="meth">
+        <option value="f2b">Front to back (5 groups)</option><option value="b2f">Back to front (5 groups)</option><option value="rand">No order</option>
+        <option value="wil">Window, middle, aisle</option><option value="pyr">Reverse pyramid</option><option value="stef" selected>Steffen method</option><option value="custom">Your own order…</option></select></label>
+      <label><input type="checkbox" id="doors"> Use the back door too</label>
+      <label>Ignore the order <input type="range" id="ign" min="0" max="50" value="0"><span id="ignV">0%</span></label>
+      <label>Bags checked into the hold <input type="range" id="bag" min="0" max="100" value="0"><span id="bagV">0%</span></label>
+    </div>
+    <div class="custom" id="cust">
+      <label>Seats <select id="cSeat"><option value="wma">Window, then middle, then aisle</option><option value="any">Any order</option><option value="amw">Aisle first (why not?)</option></select></label>
+      <label>Rows <select id="cRow"><option value="back">Back first</option><option value="front">Front first</option><option value="any">Any order</option></select></label>
+      <label>Every other row <select id="cAlt"><option value="1">Yes</option><option value="0">No</option></select></label>
+      <label>One side at a time <select id="cSide"><option value="1">Yes</option><option value="0">No</option></select></label>
+    </div>
+    <div class="ctrl">
+      <button class="play" id="play">Play</button><button id="reset">New flight</button>
+      <label>Speed <input type="range" id="spd" min="1" max="80" value="30"></label>
+      <button class="you-btn" id="many">Board it 200 times</button>
+      <span class="clock" id="clk"></span>
+    </div>
+    <p id="msg" class="soft"></p>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Your flights</h2>
+  <table><thead><tr><th>Order</th><th>Extras</th><th>Boarding time</th></tr></thead><tbody id="hist"><tr><td colspan="3" class="soft">Board a plane to start your list.</td></tr></tbody></table>
+</section>
+
+<section class="band">
+  <div class="grid2">
+    <div><h2>What the video found</h2>
+      <table><tbody>
+        <tr><td>Front to back</td><td>21:24</td></tr><tr><td>Back to front</td><td>17:55</td></tr><tr><td>No order</td><td>13:49</td></tr>
+        <tr><td>Window, middle, aisle</td><td>10:38</td></tr><tr><td>Reverse pyramid</td><td>10:18</td></tr><tr class="win"><td>Steffen method</td><td>8:20</td></tr>
+        <tr><td>Steffen, 1 in 5 ignore it</td><td>10:42</td></tr><tr><td>Steffen, half the bags checked</td><td>7:38</td></tr><tr><td>No order, both doors</td><td>8:46</td></tr>
+      </tbody></table>
+      <p class="soft" style="font-size:14px">Median of 10,000 boardings each. Your single flights will vary, so press "Board it 200 times" for a fair comparison.</p>
+    </div>
+    <div><h2>Why the winner wins</h2>
+      <p>The aisle is the only road on the plane. Whenever one person stops to lift a bag, everyone behind them stops too. The fast orders are the ones that let lots of people lift their bags at the same time, in different parts of the plane.</p>
+      <p>The Steffen method takes that as far as it goes: window seats first, back to front, every other row, one side at a time. Each person who stops has 2 empty rows in front of them.</p>
+      <p class="soft">In a real 2011 test with 72 people and a mock plane on a film set, the ranking was the same: Steffen 3:36, window-middle-aisle 4:13, no order 4:44, back to front 6:11.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+<style>.mcard{border:1.5px solid var(--soft,#888);border-radius:14px;padding:18px 20px;margin:8px 0 18px;max-width:760px}.mcard h2{margin:0 0 4px;font-size:20px}.mcard .sub{margin:0 0 12px;font-size:14px}.mcard dl{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:8px 16px;margin:0;font-size:15px}.mcard dt{font-weight:700}.mcard dd{margin:0}.mcard a{color:inherit;text-decoration-color:var(--coral,#ff5a3a);text-underline-offset:2px}@media(max-width:560px){.mcard dl{grid-template-columns:1fr}.mcard dd{margin-bottom:6px}}</style><div class="mcard" id="model-card"><h2>Model card</h2><p class="sub soft">The method in one place, so you can judge the result.</p><dl>
+<dt>Model type</dt><dd>Boarding simulation: every passenger is a dot following the same simple rules.</dd>
+<dt>The plane</dt><dd>30 rows, 6 seats a row, 1 aisle, 180 passengers. Front door only, unless you add the back door.</dd>
+<dt>Key settings</dt><dd>A passenger steps on every 1.4–2.6 s and walks a row in 0.5–1.25 s. 6 in 10 carry 1 bag, 1 in 5 carry 2, 1 in 5 carry none. A bag takes 3–6 s, sometimes much longer, and longer still as the lockers fill. Someone in your way costs 3 s plus 5 s for each person who has to get up.</dd>
+<dt>Runs</dt><dd>10,000 boardings per order in the episode; the numbers shown are medians.</dd>
+<dt>Checked against reality</dt><dd>The ranking matches a real 2011 test with 72 people (Steffen &amp; Hotchkiss). In my plane the Steffen method is about 40% faster than no order; Steffen’s own 2008 study found 20–30%, so my cabin may flatter it a little.</dd>
+<dt>Main limits</dt><dd>No late passengers, priority boarding, people who need help, gate checks or people walking the wrong way, so real boarding takes longer than any of these numbers.</dd>
+<dt>Code</dt><dd>Not published. Available on request to anyone checking a result, via the <a href="https://www.youtube.com/@dotcrowd">YouTube channel</a>.</dd>
+<dt>Mistakes</dt><dd>Corrections go in our public log: <a href="/we-were-wrong/">We were wrong</a>.</dd></dl></div>
+</section>
+<footer class="band soft" style="font-size:14px">© 2026 Dotcrowd. All rights reserved.</footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const ROWS=30,N=180,DT=0.25;
+let seed=1;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+const col=s=>s<3?2-s:s-3, side=s=>s<3?0:1;
+function makePax(){const a=[];for(let r=1;r<=ROWS;r++)for(let s=0;s<6;s++){const u=rnd()*100;a.push({row:r,seat:s,bags:u<20?0:u<80?1:2,walk:2+Math.floor(rnd()*3)+(rnd()<.1?3:0)})}return a}
+function key(m,p){const c=2-col(p.seat),r=p.row,j=rnd()*.9;
+  if(m==="f2b")return Math.floor((r-1)/6)+j; if(m==="b2f")return Math.floor((ROWS-r)/6)+j; if(m==="rand")return rnd();
+  if(m==="wil")return c+j; if(m==="pyr")return c+Math.floor((ROWS-r)/10)+j;
+  if(m==="stef")return c*1000+(1-r%2)*500+side(p.seat)*250+(ROWS-r);
+  // custom
+  const cs=$("cSeat").value,cr=$("cRow").value,alt=+$("cAlt").value,sd=+$("cSide").value;
+  let k=0; k+= cs==="wma"?c*100000: cs==="amw"?(2-c)*100000:0;
+  k+= alt?(1-r%2)*50000:0; k+= sd?side(p.seat)*25000:0;
+  k+= cr==="back"?(ROWS-r)*100: cr==="front"?r*100: rnd()*3000;
+  return k+rnd()*50}
+function order(m,pax){const ign=+$("ign").value/100,bag=+$("bag").value/100;
+  let a=pax.map(p=>({...p,k:key(m,p)})).sort((x,y)=>x.k-y.k);
+  for(let j=0;j<a.length;j++)if(rnd()<ign){const k=Math.floor(rnd()*a.length);[a[j],a[k]]=[a[k],a[j]]}
+  for(const p of a)if(p.bags>0&&rnd()<bag)p.bags--;
+  return a}
+function half(q,rFrom,rTo){const L=Math.abs(rTo-rFrom)+1;return{q,rFrom,L,occ:Array(L).fill(-1),timer:Array(L).fill(0),phase:Array(L).fill(0),
+  st:q.map(()=>0),pos:q.map(()=>-1),seated:{},bins:{},next:0,done:0,gap:0}}
+function stepHalf(h){const q=h.q;
+  for(let c=h.L-1;c>=0;c--){const p=h.occ[c];if(p<0)continue;const P=q[p];const target=Math.abs(P.row-h.rFrom);
+    if(h.timer[c]>0){h.timer[c]-=DT;if(h.timer[c]>0)continue}
+    if(c===target){
+      if(h.phase[c]===0){const sd=side(P.seat);let tt=0;const bk=P.row+"_"+sd;
+        for(let b=0;b<P.bags;b++){const fill=(h.bins[bk]||0)/6;tt+=(3+3*rnd()+(rnd()<.15?6+8*rnd():0))*(1+.8*fill);h.bins[bk]=(h.bins[bk]||0)+1}
+        const k=col(P.seat);let blk=0;for(let j=0;j<k;j++){const s2=sd===0?2-j:3+j;if(h.seated[P.row+"_"+s2])blk++}
+        if(blk)tt+=3+5*blk;h.phase[c]=1;h.timer[c]=tt;h.st[p]=blk?3:2;if(tt>0)continue}
+      h.seated[P.row+"_"+P.seat]=1;h.occ[c]=-1;h.done++;h.st[p]=4;continue}
+    if(c+1<h.L&&h.occ[c+1]<0){h.occ[c+1]=p;h.occ[c]=-1;h.timer[c+1]=P.walk*DT;h.phase[c+1]=0;h.pos[p]=c+1}}
+  h.gap-=DT;
+  if(h.next<q.length&&h.occ[0]<0&&h.gap<=0){h.occ[0]=h.next;h.timer[0]=q[h.next].walk*DT;h.phase[0]=0;h.st[h.next]=1;h.pos[h.next]=0;h.next++;h.gap=1.4+1.2*rnd()}}
+let F=null,running=false,last=0;
+function newFlight(s){seed=s??Math.floor(Math.random()*1e9);const m=$("meth").value;const a=order(m,makePax());
+  if($("doors").checked){F={t:0,m,h:[half(a.filter(p=>p.row<=15),1,15),half(a.filter(p=>p.row>15),30,16)],youT:null}}
+  else F={t:0,m,h:[half(a,1,30)],youT:null}; draw(); stats()}
+function done(f){return f.h.every(h=>h.done===h.q.length)}
+function tick(f){for(const h of f.h)stepHalf(h);f.t+=DT;
+  if(f.youT===null)for(const h of f.h){const i=h.q.findIndex(p=>p.row===23&&p.seat===5);if(i>=0&&h.st[i]===4)f.youT=f.t}}
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const NAMES={f2b:"Front to back",b2f:"Back to front",rand:"No order",wil:"Window, middle, aisle",pyr:"Reverse pyramid",stef:"Steffen method",custom:"Your own order"};
+function extras(){const e=[];if($("doors").checked)e.push("both doors");if(+$("ign").value)e.push($("ign").value+"% ignore it");if(+$("bag").value)e.push($("bag").value+"% bags checked");
+  if($("meth").value==="custom")e.push([$("cSeat").selectedOptions[0].text,"rows "+$("cRow").selectedOptions[0].text.toLowerCase(),+$("cAlt").value?"every other row":"",+$("cSide").value?"one side at a time":""].filter(Boolean).join(", "));
+  return e.join(" · ")||"–"}
+const hist=[];function logRun(name,ex,t){hist.unshift([name,ex,t]);$("hist").innerHTML=hist.slice(0,12).map(r=>`<tr${r[2]<=500?' class="win"':''}><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
+function stats(){if(!F)return;let seat=0,bag=0;for(const h of F.h){for(const s of h.st){if(s===4)seat++;if(s===2)bag++}}
+  $("sTime").textContent=fmt(F.t);$("sSeat").textContent=seat+" / 180";$("sBag").textContent=bag;$("sYou").textContent=F.youT===null?"–":fmt(F.youT)}
+const cv=$("cv"),cx=cv.getContext("2d");
+function draw(){const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const css=getComputedStyle(document.body);cx.clearRect(0,0,w,h);
+  const pu=(w-60)/32,pv=Math.min(h/11,pu*1.0),x0=w-30-pu*0.8,y0=h/2;
+  const X=u=>x0-(u-0.5)*pu,Y=v=>y0+v*pv,SV=[-3.1,-2.1,-1.1,1.1,2.1,3.1];
+  cx.fillStyle="#eceef2";cx.beginPath();cx.roundRect(X(31),Y(-4.5),pu*31.5,pv*9,pv*3);cx.fill();
+  cx.fillStyle="#2c3450";cx.beginPath();cx.roundRect(X(30.6),Y(-3.8),pu*30.3,pv*7.6,pv);cx.fill();
+  cx.fillStyle="#46527a";cx.fillRect(X(30.6),Y(-.5),pu*30.3,pv);
+  cx.fillStyle="#62719c";for(let r=1;r<=30;r++)for(const v of SV){cx.beginPath();cx.roundRect(X(r)-pu*.36,Y(v)-pv*.42,pu*.72,pv*.84,3);cx.fill()}
+  cx.fillStyle="#ffd68c";cx.fillRect(X(0.55)-pu*.3,Y(-4.6),pu*.6,pv*.5);if(F&&F.h.length>1)cx.fillRect(X(30.6)-pu*.3,Y(-4.6),pu*.6,pv*.5);
+  if(!F)return;const R=Math.min(pu,pv)*.36;
+  for(const hh of F.h){const back=hh.rFrom===30;
+    for(let i=0;i<hh.q.length;i++){const P=hh.q[i],s=hh.st[i];let u,v;
+      if(s===0)continue; if(s===4){u=P.row;v=SV[P.seat]} else {u=back?30-hh.pos[i]:hh.pos[i]+1;v=0}
+      const you=P.row===23&&P.seat===5;
+      cx.fillStyle=you?"#ff5a3a":s===4?"#e2dccd":s===2?"#ffc45c":s===3?"#e84034":"#5f7fd2";
+      cx.beginPath();cx.arc(X(u),Y(v),R*(s===4?.85:1),0,7);cx.fill()}
+    // waiting line count
+    const wait=hh.q.length-hh.next;cx.fillStyle=css.getPropertyValue("--soft");cx.font="13px Bricolage Grotesque, sans-serif";
+    cx.fillText(wait+" waiting",back?X(30.6)-10:X(0.55)-40,Y(-4.6)-8)}}
+function loop(ts){if(!running)return;const spd=+$("spd").value;const steps=Math.max(1,Math.round(spd*((ts-last)||16)/1000/DT));last=ts;
+  for(let k=0;k<steps&&!done(F);k++)tick(F);draw();stats();
+  if(done(F)){running=false;$("play").textContent="Play";logRun(NAMES[F.m],extras(),fmt(F.t));$("msg").textContent=`Everyone seated after ${fmt(F.t)}. ${F.t<=500?"That beats the Steffen median.":""}`;return}
+  requestAnimationFrame(loop)}
+$("play").onclick=()=>{if(!F||done(F))newFlight();running=!running;$("play").textContent=running?"Pause":"Play";if(running){last=performance.now();requestAnimationFrame(loop)}};
+$("reset").onclick=()=>{running=false;$("play").textContent="Play";newFlight();$("msg").textContent=""};
+$("many").onclick=()=>{running=false;$("play").textContent="Play";$("msg").textContent="Boarding 200 planes…";
+  setTimeout(()=>{const ts=[];for(let k=0;k<200;k++){newFlight(1000+k);while(!done(F))tick(F);ts.push(F.t)}ts.sort((a,b)=>a-b);const med=ts[100];
+    logRun(NAMES[$("meth").value]+" ×200",extras(),"median "+fmt(med));$("msg").textContent=`Median of 200 flights: ${fmt(med)} (fastest ${fmt(ts[0])}, slowest ${fmt(ts[199])}).`;draw();stats()},30)};
+$("meth").onchange=()=>{$("cust").classList.toggle("on",$("meth").value==="custom");$("reset").onclick()};
+for(const id of ["doors","cSeat","cRow","cAlt","cSide"])$(id).onchange=()=>$("reset").onclick();
+$("ign").oninput=()=>{$("ignV").textContent=$("ign").value+"%"};$("bag").oninput=()=>{$("bagV").textContent=$("bag").value+"%"};
+$("ign").onchange=$("bag").onchange=()=>$("reset").onclick();
+addEventListener("resize",draw);newFlight(42);
+})();
+</script>
+</body>
+</html>
