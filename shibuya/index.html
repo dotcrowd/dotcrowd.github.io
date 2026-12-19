@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dotcrowd · 1,000 strangers on a scramble crossing</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Build your own scramble crossing like Shibuya. Turn each walking rule on and off, choose how many people are on their phones, pick your corner and count the bumps.">
+<link rel="canonical" href="https://dotcrowd.co.uk/shibuya/">
+<link rel="icon" href="/icon.png">
+<meta property="og:title" content="1,000 strangers, 1 green light · Dotcrowd"><meta property="og:description" content="Turn the walking rules on and off, put people on their phones and watch the bumps."><meta property="og:image" content="https://dotcrowd.co.uk/og.png"><meta property="og:url" content="https://dotcrowd.co.uk/shibuya/"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f0e7,#14161f);--ink:light-dark(#181b28,#f1ede4);--soft:light-dark(#5a5e6e,#a7aab8);--lane:light-dark(#e3ddd0,#262a38);--card:light-dark(#fbf8f2,#1b1e2a);--coral:#ff5a3a;--amber:#ffb040;--cyan:#6ec0ff;--green:#6bdb8c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .3em;font-weight:800}
+h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:20px}
+.soft{color:var(--soft)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;margin-bottom:18px}
+.wm{display:inline-flex;align-items:center;letter-spacing:-.01em;text-decoration:none;color:inherit}.wm i{width:.52em;height:.52em;border-radius:50%;background:var(--coral);display:inline-block;margin:0 .03em;transform:translateY(.07em)}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:64ch;margin:0}
+.sim{background:var(--card);border-radius:20px;padding:clamp(14px,2vw,24px);box-shadow:0 1px 0 var(--lane)}
+.fig{position:relative;height:clamp(260px,30vw,380px);border-radius:14px;overflow:hidden}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.isl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ist{font-size:13px;color:var(--soft)}.ist b{display:block;font-size:15px;color:var(--ink)}.ist strong{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ist .you{color:var(--coral);font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;border-top:1px solid var(--lane);padding-top:16px;margin-top:12px}
+.ctrl label{display:flex;align-items:center;gap:10px;font-size:15px}
+input[type=range]{width:150px;accent-color:var(--coral);height:44px}
+input[type=number]{width:90px;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;padding:0 10px}
+.play{background:var(--ink);color:var(--bg);font-weight:700;min-width:110px}
+.you-btn{border-color:var(--coral);color:var(--coral);font-weight:700}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+#msg{margin:10px 0 0;font-size:15px;min-height:1.5em}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--lane);font-size:15px}
+th{font-size:13px;color:var(--soft);font-weight:700}
+tr.win td{color:var(--coral);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.big{font-size:clamp(40px,6vw,72px);font-weight:800;color:var(--coral);line-height:1}
+.preset{min-height:36px;padding:0 12px;font-size:14px}
+.key{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:14px}.key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+footer{border-top:1px solid var(--lane)}
+@media (max-width:700px){.isl3{grid-template-columns:1fr}.fig{height:min(70vw,360px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tog{display:flex;align-items:center;gap:8px}.tog input{width:22px;height:22px;accent-color:var(--coral)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:min(92vw,460px)}}
+.fig{height:clamp(320px,48vw,620px)}
+</style>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <div class="top"><a class="wm" href="/" aria-label="Dotcrowd home">d<i></i>tcrowd</a><span class="soft" style="font-weight:400;font-size:15px">Episode 007 · playable version</span></div>
+  <h1>1,000 strangers, 1 green light. Can they cross without bumping?</h1>
+  <p class="lede soft">A scramble crossing like Shibuya in Tokyo: every light goes red at once and everyone crosses in every direction, diagonals included. Turn each walking rule on and off, choose how many people are looking at their phones, stand on your own corner and count the bumps.</p>
+  <p style="margin-top:10px"><a id="yt" href="https://www.youtube.com/@dotcrowd">▶ Watch the episode on YouTube</a></p>
+</header>
+
+<section class="band" style="padding-top:12px">
+  <div class="sim">
+    <div class="fig"><canvas id="cv" role="img" aria-label="A square crossing seen from above with zebra stripes on 4 sides and 2 diagonals. Dots cross from the 4 corners, coloured by where they are going."></canvas></div>
+    <p style="margin:8px 0 0;font-size:14px" class="soft"><span class="key"><i style="background:#ff5a3a"></i><i style="background:#6ec0ff"></i><i style="background:#ffb040"></i><i style="background:#6bdb8c"></i> the corner a dot is going to</span><span class="key"><i style="background:#8c73ff"></i> on a phone</span><span class="key"><i style="border:2px solid #ff5a3a"></i> a bump</span></p>
+    <div class="stats">
+      <div class="ist"><b>Bumps</b><strong id="sb">0</strong></div>
+      <div class="ist"><b>Bumps with a phone walker</b><strong id="sp">–</strong></div>
+      <div class="ist"><b>Across</b><strong id="sa">0</strong></div>
+      <div class="ist"><b>You</b><strong id="sy" style="font-size:17px">not in this crossing</strong></div>
+    </div>
+    <p id="msg" class="soft"></p>
+    <div class="ctrl">
+      <button class="play" id="play">Green light</button>
+      <button class="you-btn" id="drop">Put me in it</button>
+      <label>I start on the <select id="mec"><option value="0">top-left</option><option value="1">top-right</option><option value="2" selected>bottom-right</option><option value="3">bottom-left</option></select> corner</label>
+      <label>going <select id="med"><option value="2" selected>diagonally across</option><option value="1">straight across</option><option value="3">to the side</option></select></label>
+      <label class="tog"><input type="checkbox" id="mep"> on my phone</label>
+      <label>Speed <select id="speed"><option value="1">real time</option><option value="3" selected>3×</option><option value="6">6×</option></select></label>
+      <span class="clock" id="clock">0.0 s</span>
+    </div>
+    <div class="ctrl">
+      <span class="soft" style="font-size:14px">Rules every dot follows:</span>
+      <label class="tog"><input type="checkbox" checked disabled> 1. Walk to your corner</label>
+      <label class="tog"><input type="checkbox" id="r2" checked> 2. Step away from someone in front</label>
+      <label class="tog"><input type="checkbox" id="r3" checked> 3. Look 2–3 seconds ahead</label>
+      <label class="tog"><input type="checkbox" id="r4" checked> 4. Follow someone going your way</label>
+    </div>
+    <div class="ctrl">
+      <label>People on their phone, out of 100 <input type="range" id="ph" min="0" max="100" step="1" value="5"><strong id="phv"></strong></label>
+      <label>People per green light <input type="range" id="n" min="100" max="1500" step="50" value="1000"><strong id="nv"></strong></label>
+      <span class="soft" style="font-size:14px">Your own crossing:</span>
+      <button class="preset" data-n="150">Quiet side street · 150</button>
+      <button class="preset" data-n="400">Busy high street · 400</button>
+      <button class="preset" data-n="1000">Rush hour · 1,000</button>
+      <button class="preset" data-n="1500">Big match or festival · 1,500</button>
+    </div>
+    <div class="ctrl">
+      <button id="batch">Run 10 green lights with these settings</button>
+      <span class="soft" style="font-size:14px" id="bmsg">Averages appear below the table.</span>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>What I found: 1,000 dots, 200 green lights each</h2>
+  <p class="soft" style="max-width:66ch">Bumps are counted inside the crossing only. "95 across" is how long it takes until 95 out of every 100 people are on the far kerb.</p>
+  <table>
+    <thead><tr><th>Version</th><th>Bumps per green light</th><th>95 across in</th></tr></thead>
+    <tbody>
+      <tr><td>Rule 1 only: walk to your corner</td><td>12,524</td><td>49 s</td></tr>
+      <tr><td>+ Rule 2: step away</td><td>2,379</td><td>62 s</td></tr>
+      <tr class="win"><td>+ Rule 3: look ahead</td><td>15</td><td>59 s</td></tr>
+      <tr><td>+ Rule 4: follow (all 4 rules)</td><td>20</td><td>61 s</td></tr>
+      <tr><td>All 4 rules, 5 in 100 on a phone</td><td>73 (7 in 10 involve a phone)</td><td>about 1 min</td></tr>
+      <tr><td>All 4 rules, 10 in 100 on a phone</td><td>139 (8 in 10)</td><td>about 1 min</td></tr>
+      <tr><td>All 4 rules, 20 in 100 on a phone</td><td>306 (9 in 10)</td><td>about 1 min</td></tr>
+      <tr><td>All 4 rules, everyone on a phone</td><td>2,621</td><td>about 1 min</td></tr>
+    </tbody>
+  </table>
+  <div id="mine"></div>
+</section>
+<section class="band">
+  <div class="grid2">
+    <div><div class="big">15</div><h3>bumps with look-ahead</h3><p class="soft">Down from about 2,400. Looking 2–3 seconds ahead did almost all the work, not the lanes.</p></div>
+    <div><div class="big">7 in 10</div><h3>bumps involve a phone</h3><p class="soft">When just 5 people in 100 stop looking ahead, they end up in 7 out of every 10 bumps.</p></div>
+    <div><div class="big">3</div><h3>people on phones in Japan</h3><p class="soft">In a real experiment, 3 people doing sums on a phone at the front of a group slowed everyone and broke up the lanes (Murakami et al., 2021).</p></div>
+  </div>
+</section>
+<section class="band" style="padding-bottom:24px">
+  <h2>How the model works</h2>
+  <p class="soft" style="max-width:70ch">Each dot is a body about as wide as a person, walking at its own pace (about 1.3 metres a second on average) from one corner to one of the other 3. A bump is 2 dots overlapping: a light touch, not a crash. Rule 2 pushes a dot away from anyone close in front. Rule 3 works out where everyone nearby will be over the next 3 seconds and eases off early. Rule 4 tucks a dot in behind someone ahead going the same way. A phone walker keeps every rule except looking ahead, and only notices people within about 1 metre.</p>
+  <p class="soft" style="max-width:70ch">The page runs the same rules as the video, in your browser, so single green lights wobble. My junction is a perfect square; the real one isn't, and nobody here stops for a photo or pulls a suitcase. Trust the pattern, not the exact numbers.</p>
+  <p class="soft">Spotted a mistake? It goes on <a href="/we-were-wrong/">We were wrong</a>.</p>
+</section>
+<section class="band" style="padding-top:0">
+<style>.mcard{border:1.5px solid var(--soft,#888);border-radius:14px;padding:18px 20px;margin:8px 0 18px;max-width:760px}.mcard h2{margin:0 0 4px;font-size:20px}.mcard .sub{margin:0 0 12px;font-size:14px}.mcard dl{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:8px 16px;margin:0;font-size:15px}.mcard dt{font-weight:700}.mcard dd{margin:0}.mcard a{color:inherit;text-decoration-color:var(--coral,#ff5a3a);text-underline-offset:2px}@media(max-width:560px){.mcard dl{grid-template-columns:1fr}.mcard dd{margin-bottom:6px}}</style><div class="mcard" id="model-card"><h2>Model card</h2><p class="sub soft">The method in one place, so you can judge the result.</p><dl><dt>Model type</dt><dd>Pedestrian simulation: every person is a dot with a body, a walking speed and a destination, steering by up to 4 simple rules.</dd><dt>The crossing</dt><dd>A 36 m square with zebra crossings on all 4 sides and both diagonals; everyone waits on the 4 corners and crosses on one green light.</dd><dt>Key settings</dt><dd>1,000 people, a quarter on each corner, each heading to one of the other 3 corners at random.</dd><dt>Runs</dt><dd>200 green lights for each version in the table, and 2,000 runs each of the corridor experiment.</dd><dt>Checked against reality</dt><dd>Walking speeds follow Weidmann (1993). The phone result agrees with the direction of the 2021 experiment by Murakami, Feliciani, Nishiyama and Nishinari (Science Advances), but my numbers are from the model, not from people.</dd><dt>Main limits</dt><dd>No suitcases, photos, hand-holding, cyclists or a lopsided junction. A bump is any overlap, however light.</dd><dt>Code</dt><dd>Not published. Available on request to anyone checking a result, via the <a href="https://www.youtube.com/@dotcrowd">YouTube channel</a>.</dd><dt>Mistakes</dt><dd>Corrections go in our public log: <a href="/we-were-wrong/">We were wrong</a>.</dd></dl></div>
+</section>
+<footer class="band soft" style="font-size:14px">© 2026 Dotcrowd. All rights reserved.</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),cv=$("cv"),cx=cv.getContext("2d");
+const DC=["#ff5a3a","#6ec0ff","#ffb040","#6bdb8c"],PH="#8c73ff",L=36,GC=1.5,OX=-10,OY=-10,GW=Math.floor((L+20)/GC)+1,GH=GW,DT=0.05,TMAX=150;
+const KA=1.6,MARG=0.6,KF=0.8;
+let rs=1;const U=()=>{rs^=rs<<13;rs^=rs>>>17;rs^=rs<<5;return (rs>>>0)/4294967296};
+const G=()=>{const a=U()+1e-12,b=U();return Math.sqrt(-2*Math.log(a))*Math.cos(6.283185307*b)};
+const cxy=c=>[(c==0||c==3)?0:L,(c<2)?0:L],sgn=c=>[(c==0||c==3)?-1:1,(c<2)?-1:1];
+function make(seed,o){rs=(seed*2654435761)>>>0||7;for(let k=0;k<5;k++)U();const N=o.N,S={N,o,T:0,bumps:0,pb:0,left:N,nd:0,c95:-1,
+  x:new Float32Array(N),y:new Float32Array(N),vx:new Float32Array(N),vy:new Float32Array(N),gx:new Float32Array(N),gy:new Float32Array(N),v0:new Float32Array(N),r:new Float32Array(N),
+  done:new Uint8Array(N),phone:new Uint8Array(N),grp:new Uint8Array(N),dst:new Uint8Array(N),cont:new Int32Array(N).fill(-1),head:new Int32Array(GW*GH),nxt:new Int32Array(N),flash:[],me:-1,meB:0,meT:-1};
+  const per=Math.floor(N/4);
+  for(let i=0;i<N;i++){let c=Math.min(3,Math.floor(i/per));S.grp[i]=c;const [px,py]=cxy(c),[sx,sy]=sgn(c);const u=U(),d=U()*4,al=U()*14;
+    if(u<.5){S.x[i]=px-sx*al;S.y[i]=py+sy*(.3+d)}else{S.x[i]=px+sx*(.3+d);S.y[i]=py-sy*al}
+    const t=Math.floor(U()*3),dc=(c+1+t)%4;S.dst[i]=dc;const [tx,ty]=cxy(dc),[tsx,tsy]=sgn(dc);const a=U()*10;
+    if(U()<.5){S.gx[i]=tx-tsx*a;S.gy[i]=ty+tsy*2.5}else{S.gx[i]=tx+tsx*2.5;S.gy[i]=ty-tsy*a}}
+  for(let i=0;i<N;i++){S.v0[i]=Math.min(1.9,Math.max(.8,1.34+.2*G()));S.r[i]=.22+.03*U()}
+  if(o.ph>0)for(let i=0;i<N;i++)if(U()<o.ph)S.phone[i]=1;
+  if(o.me){let best=-1,bd=1e9;const [px,py]=cxy(o.me.c);for(let i=0;i<N;i++){if(S.grp[i]!=o.me.c)continue;const d=Math.hypot(S.x[i]-px,S.y[i]-py);if(d<bd){bd=d;best=i}}
+    const dc=(o.me.c+o.me.d)%4,[tx,ty]=cxy(dc),[tsx,tsy]=sgn(dc);S.dst[best]=dc;S.gx[best]=tx+tsx*1.5;S.gy[best]=ty+tsy*1.5;S.phone[best]=o.me.p?1:0;S.v0[best]=1.34;S.me=best}
+  return S}
+function build(S){S.head.fill(-1);for(let i=0;i<S.N;i++){if(S.done[i])continue;let a=Math.floor((S.x[i]-OX)/GC),b=Math.floor((S.y[i]-OY)/GC);a=a<0?0:a>=GW?GW-1:a;b=b<0?0:b>=GH?GH-1:b;const c=b*GW+a;S.nxt[i]=S.head[c];S.head[c]=i}}
+const AX=new Float32Array(2000),AY=new Float32Array(2000);
+function step(S){const {N,o,x,y,vx,vy,r,phone,done,head,nxt}=S;build(S);
+  for(let i=0;i<N;i++){AX[i]=AY[i]=0;if(done[i])continue;let dx=S.gx[i]-x[i],dy=S.gy[i]-y[i];const dl=Math.hypot(dx,dy)+1e-6,ex=dx/dl,ey=dy/dl;
+    let fx=(S.v0[i]*ex-vx[i])/.5,fy=(S.v0[i]*ey-vy[i])/.5;const ci=Math.floor((x[i]-OX)/GC),cj=Math.floor((y[i]-OY)/GC);let flx=0,fly=0,nf=0;
+    for(let oy=-2;oy<=2;oy++)for(let ox=-2;ox<=2;ox++){const X=ci+ox,Y=cj+oy;if(X<0||Y<0||X>=GW||Y>=GH)continue;
+      for(let j=head[Y*GW+X];j>=0;j=nxt[j]){if(j==i)continue;const rx=x[i]-x[j],ry=y[i]-y[j],d=Math.hypot(rx,ry)+1e-6;if(d>3)continue;const nx=rx/d,ny=ry/d,rr=r[i]+r[j];
+        if(d<rr){const k=(rr-d)*60;fx+=k*nx;fy+=k*ny}
+        const fwd=-(rx*ex+ry*ey);
+        if(o.r2&&fwd>-.5){const rg=phone[i]?1:2;if(d<rg){const s=2*Math.exp((rr-d)/.3);fx+=s*nx;fy+=s*ny}}
+        if(o.r3&&!phone[i]&&fwd>0&&d<3){const wx=vx[i]-vx[j],wy=vy[i]-vy[j],a=wx*wx+wy*wy,b=-(rx*wx+ry*wy);
+          if(a>1e-4){const tc=b/a;if(tc>0&&tc<3){const qx=rx+wx*tc,qy=ry+wy*tc,qd=Math.hypot(qx,qy)+1e-6;if(qd<rr+MARG){const w=KA*(1-tc/3)*(rr+MARG-qd)/(rr+MARG);fx+=w*qx/qd*2.5;fy+=w*qy/qd*2.5}}}}
+        if(o.r4&&fwd>.2&&d<2){const vj=Math.hypot(vx[j],vy[j])+1e-6;if((vx[j]*ex+vy[j]*ey)/vj>.8){const lat=-(rx*-ey+ry*ex);flx+=-ey*lat;fly+=ex*lat;nf++}}}}
+    if(o.r4&&nf){fx+=KF*flx/nf;fy+=KF*fly/nf}AX[i]=fx;AY[i]=fy}
+  for(let i=0;i<N;i++){if(done[i])continue;vx[i]+=AX[i]*DT;vy[i]+=AY[i]*DT;const sp=Math.hypot(vx[i],vy[i]),vm=S.v0[i]*1.3;if(sp>vm){vx[i]*=vm/sp;vy[i]*=vm/sp}x[i]+=vx[i]*DT;y[i]+=vy[i]*DT}
+  build(S);const cont=S.cont;
+  for(let i=0;i<N;i++){if(done[i])continue;const ci=Math.floor((x[i]-OX)/GC),cj=Math.floor((y[i]-OY)/GC);let t=-1;
+    for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const X=ci+ox,Y=cj+oy;if(X<0||Y<0||X>=GW||Y>=GH)continue;
+      for(let j=head[Y*GW+X];j>=0;j=nxt[j]){if(j<=i)continue;const d=Math.hypot(x[i]-x[j],y[i]-y[j]);if(d<r[i]+r[j]-.04){
+        if(cont[i]!=j&&cont[j]!=i&&S.T>1&&x[i]>0&&x[i]<L&&y[i]>0&&y[i]<L){S.bumps++;if(phone[i]||phone[j])S.pb++;if(i==S.me||j==S.me)S.meB++;if(S.flash.length<400)S.flash.push([(x[i]+x[j])/2,(y[i]+y[j])/2,S.T])}t=j;cont[j]=i}}}
+    if(t>=0)cont[i]=t}
+  for(let i=0;i<N;i++){if(done[i])continue;const dx=S.gx[i]-x[i],dy=S.gy[i]-y[i],q=dx*dx+dy*dy;
+    if(q<1||((x[i]<-.5||x[i]>L+.5||y[i]<-.5||y[i]>L+.5)&&q<16)){done[i]=1;S.left--;S.nd++;if(S.nd==Math.floor(.95*N))S.c95=S.T;if(i==S.me)S.meT=S.T}}
+  S.T+=DT}
+function opts(){return {N:+$("n").value,ph:+$("ph").value/100,r2:$("r2").checked,r3:$("r3").checked,r4:$("r4").checked,me:ME}}
+let S,ME=null,SEED=Math.floor(Math.random()*1e6)+1,playing=false,last=0,acc=0;
+const finished=s=>s.left<=0||s.T>=TMAX;
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!=Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle="#151824";cx.fillRect(0,0,w,h);
+  const span=L+20,sc=Math.min(w,h)/span,ox=(w-span*sc)/2-OX*sc,oy=(h-span*sc)/2-OY*sc,P=(a,b)=>[ox+a*sc,oy+b*sc];
+  cx.fillStyle="#262a38";{const p=P(OX+4,OY+4);cx.fillRect(p[0],p[1],(span-8)*sc,(span-8)*sc)}
+  cx.fillStyle="#1d2030";const q=P(0,0);cx.fillRect(q[0],q[1],L*sc,L*sc);
+  cx.fillStyle="rgba(240,236,228,.16)";const st=1.1,zw=3.2;
+  for(let a=1;a<L-1;a+=st*1.8){[[a,0.3,st,zw],[a,L-zw-.3,st,zw],[0.3,a,zw,st],[L-zw-.3,a,zw,st]].forEach(([u,v,ww,hh])=>{const p=P(u,v);cx.fillRect(p[0],p[1],ww*sc,hh*sc)})}
+  cx.save();cx.lineWidth=zw*sc;cx.setLineDash([st*sc,st*.8*sc]);cx.strokeStyle="rgba(240,236,228,.12)";[[[4,4],[L-4,L-4]],[[L-4,4],[4,L-4]]].forEach(([a,b])=>{cx.beginPath();cx.moveTo(...P(...a));cx.lineTo(...P(...b));cx.stroke()});cx.restore();
+  if(!S)return;const rr=Math.max(1.4,.25*sc);
+  S.flash=S.flash.filter(f=>S.T-f[2]<1.2);S.flash.forEach(f=>{const p=P(f[0],f[1]),k=(S.T-f[2])/1.2;cx.strokeStyle=`rgba(255,90,58,${.9*(1-k)})`;cx.lineWidth=1.5;cx.beginPath();cx.arc(p[0],p[1],rr*(1.5+4*k),0,7);cx.stroke()});
+  for(let i=0;i<S.N;i++){if(S.done[i]||i==S.me)continue;const p=P(S.x[i],S.y[i]);cx.fillStyle=S.phone[i]?PH:DC[S.dst[i]];cx.beginPath();cx.arc(p[0],p[1],rr,0,7);cx.fill()}
+  if(S.me>=0&&!S.done[S.me]){const p=P(S.x[S.me],S.y[S.me]);const R=Math.max(rr*2.2,7);cx.fillStyle="#fff";cx.beginPath();cx.arc(p[0],p[1],R,0,7);cx.fill();cx.fillStyle=S.phone[S.me]?PH:"#ff5a3a";cx.beginPath();cx.arc(p[0],p[1],R*.7,0,7);cx.fill()}
+  stats()}
+function stats(){$("clock").textContent=S.T.toFixed(1)+" s";$("sb").textContent=S.bumps.toLocaleString();$("sp").textContent=S.bumps?Math.round(100*S.pb/S.bumps)+" in 100":"–";
+  $("sa").textContent=`${S.nd.toLocaleString()} of ${S.N.toLocaleString()}`;
+  $("sy").textContent=S.me<0?"not in this crossing":(S.meT>=0?`across in ${S.meT.toFixed(0)} s · ${S.meB} bump${S.meB==1?"":"s"}`:`walking · ${S.meB} bump${S.meB==1?"":"s"}`)}
+function reset(){S=make(SEED,opts());draw()}
+function loop(t){if(!playing)return;const dt=Math.min(.1,(t-last)/1000);last=t;acc+=dt*+$("speed").value;let k=0;
+  while(acc>=DT&&k<60&&!finished(S)){step(S);acc-=DT;k++}if(k==60)acc=0;draw();
+  if(finished(S)){playing=false;$("play").textContent="Next green light";summary();return}requestAnimationFrame(loop)}
+function summary(){let m=`${S.bumps.toLocaleString()} bumps`;if(S.bumps&&S.o.ph>0)m+=`, and ${Math.round(100*S.pb/S.bumps)} in every 100 of them involved someone on a phone`;
+  m+=S.c95>=0?`. 95 in 100 were across after ${S.c95.toFixed(0)} seconds.`:".";if(S.me>=0)m+=S.meT>=0?` You got across in ${S.meT.toFixed(0)} seconds with ${S.meB} bump${S.meB==1?"":"s"}.`:" You didn't make it across in time.";
+  $("msg").textContent=m}
+$("play").onclick=()=>{if(finished(S)){SEED=Math.floor(Math.random()*1e6)+1;reset()}playing=!playing;$("play").textContent=playing?"Pause":"Green light";if(playing){last=performance.now();requestAnimationFrame(loop)}};
+$("drop").onclick=()=>{ME={c:+$("mec").value,d:+$("med").value,p:$("mep").checked};SEED=Math.floor(Math.random()*1e6)+1;playing=false;reset();
+  $("msg").textContent=`You're the big dot with the white ring${ME.p?", looking at your phone":""}.`;$("play").click()};
+const lab=()=>{$("nv").textContent=(+$("n").value).toLocaleString();$("phv").textContent=$("ph").value};
+["n","ph","r2","r3","r4"].forEach(i=>$(i).addEventListener("input",()=>{lab();playing=false;$("play").textContent="Green light";$("msg").textContent="";reset()}));
+document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>{$("n").value=b.dataset.n;lab();playing=false;$("play").textContent="Green light";reset();$("msg").textContent=`${b.textContent.split("·")[0].trim()}: ${(+b.dataset.n).toLocaleString()} people. Press Green light.`});
+$("batch").onclick=()=>{const o={...opts(),me:null},R=10;let k=0,B=0,PB=0,C=0;$("bmsg").textContent="Running green light 1 of 10…";$("batch").disabled=true;
+  const one=()=>{const s=make(k+1,o);while(!finished(s))step(s);B+=s.bumps;PB+=s.pb;C+=s.c95<0?TMAX:s.c95;k++;
+    if(k<R){$("bmsg").textContent=`Running green light ${k+1} of 10…`;setTimeout(one,0);return}
+    const rules=["Rule 1",o.r2&&"Rule 2",o.r3&&"Rule 3",o.r4&&"Rule 4"].filter(Boolean).join(", ");
+    $("mine").innerHTML=`<h3 style="margin-top:24px">Your settings: ${o.N.toLocaleString()} people, ${Math.round(o.ph*100)} in 100 on a phone, ${rules}</h3><table><thead><tr><th>Bumps per green light</th><th>Involving a phone walker</th><th>95 across in</th></tr></thead><tbody><tr class="win"><td>${Math.round(B/R).toLocaleString()}</td><td>${B?Math.round(100*PB/B)+" in 100":"–"}</td><td>${Math.round(C/R)} s</td></tr></tbody></table>`;
+    $("bmsg").textContent="Done. Average of 10 green lights.";$("batch").disabled=false;$("mine").scrollIntoView({behavior:"smooth",block:"nearest"})};
+  setTimeout(one,30)};
+lab();reset();new ResizeObserver(draw).observe(cv);
+})();
+</script>
+</body>
+</html>
